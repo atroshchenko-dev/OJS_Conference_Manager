@@ -109,7 +109,7 @@ class InstitutionSettingsForm extends Form
             : $this->jurisdictions->get('generic');
 
         $signers = array_values((array) $this->getData('signers'));
-        $signers[] = ['id' => '', 'fullName' => [], 'position' => [], 'documentTypes' => []];
+        $signers[] = ['id' => '', 'fullName' => [], 'position' => [], 'documentTypes' => [], 'isEmpty' => true];
         foreach ($signers as $i => $signer) {
             $signers[$i]['documentTypesMap'] = array_fill_keys(
                 array_filter((array) ($signer['documentTypes'] ?? []), 'is_string'),
@@ -117,7 +117,7 @@ class InstitutionSettingsForm extends Form
             );
         }
         $accounts = array_values((array) $this->getData('paymentAccounts'));
-        $accounts[] = ['id' => '', 'kind' => 'bank', 'isActive' => true];
+        $accounts[] = ['id' => '', 'kind' => 'bank', 'isActive' => true, 'isEmpty' => true];
 
         $templateMgr = TemplateManager::getManager($request);
         $templateMgr->assign([

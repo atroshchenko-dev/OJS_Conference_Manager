@@ -1451,6 +1451,7 @@ class ConferencePageHandler extends Handler
         foreach (array_keys(Edition::DATE_FIELDS) as $field) {
             $dates[$field] = $this->formatDate($edition->date($field), $edition->timezone, $locale);
         }
+        $dates += $this->formatRange($edition->date('startsAt'), $edition->date('endsAt'), $edition->timezone, $locale);
 
         $proceedingsUrl = null;
         if ($edition->publicationMode === PublicationMode::External) {
@@ -1588,6 +1589,40 @@ class ConferencePageHandler extends Handler
             }
         }
         return $found;
+    }
+
+    /**
+     * The dates of an event as people write them: one day is not repeated.
+     * "when" has the times (the event's own page), "days" has none (lists).
+     *
+     * @return array{when: ?string, days: ?string}
+     */
+    private function formatRange(?DateTimeImmutable $start, ?DateTimeImmutable $end, string $timezone, string $locale): array
+    {
+        if ($start === null) {
+            return ['when' => null, 'days' => null];
+        }
+        $zone = new DateTimeZone($timezone);
+        $day = static function (DateTimeImmutable $date) use ($zone, $timezone, $locale): string {
+            if (class_exists(\IntlDateFormatter::class)) {
+                $formatted = (new \IntlDateFormatter($locale, \IntlDateFormatter::LONG, \IntlDateFormatter::NONE, $timezone))->format($date);
+                if (is_string($formatted)) {
+                    return $formatted;
+                }
+            }
+            return $date->setTimezone($zone)->format('Y-m-d');
+        };
+        $when = (string) $this->formatDate($start, $timezone, $locale);
+        if ($end === null || $end == $start) {
+            return ['when' => $when, 'days' => $day($start)];
+        }
+        if ($start->setTimezone($zone)->format('Y-m-d') === $end->setTimezone($zone)->format('Y-m-d')) {
+            return [
+                'when' => $day($start) . ', ' . $start->setTimezone($zone)->format('H:i') . '–' . $end->setTimezone($zone)->format('H:i'),
+                'days' => $day($start),
+            ];
+        }
+        return ['when' => $when . ' – ' . $this->formatDate($end, $timezone, $locale), 'days' => $day($start) . ' – ' . $day($end)];
     }
 
     private function formatDate(?DateTimeImmutable $date, string $timezone, string $locale): ?string

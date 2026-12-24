@@ -44,12 +44,10 @@
 			/** .../conference */
 			apiUrl: { type: String, required: true },
 			editionId: { type: Number, required: true },
-			editionName: { type: String, default: '' },
 			csrfToken: { type: String, required: true },
 			presentationTypes: { type: Array, default: function () { return []; } },
 			i18n: { type: Object, required: true },
 		},
-		emits: ['back'],
 		data: function () {
 			return {
 				items: [],
@@ -184,8 +182,7 @@
 		template: '\
 <div class="cmEditions cmDecisions">\
 	<div class="cmEditions__toolbar">\
-		<h2>{{ t(\'decision.bulk.title\') }}: {{ editionName }}</h2>\
-		<pkp-button @click="$emit(\'back\')">{{ t(\'back\') }}</pkp-button>\
+		<h2>{{ t(\'decision.bulk.title\') }}</h2>\
 	</div>\
 	<p class="cmEditions__hint">{{ t(\'decision.bulk.description\', { max: maxItems }) }}</p>\
 	<div v-if="activeRun" class="cmDecisions__run" role="status">\

@@ -8,6 +8,36 @@
 <script>
 	$(function() {ldelim}
 		$('#confManagerInstitutionForm').pkpHandler('$.pkp.controllers.form.AjaxFormHandler');
+
+		// One section at a time. Without this script, and after an error in
+		// a field, every section is shown one under another.
+		var form = document.getElementById('confManagerInstitutionForm');
+		var list = form.querySelector('.cmProfile__tabs');
+		var tabs = Array.prototype.slice.call(list.querySelectorAll('[role=tab]'));
+		function show(tab, focus) {ldelim}
+			tabs.forEach(function(t) {ldelim}
+				var on = t === tab;
+				t.setAttribute('aria-selected', on ? 'true' : 'false');
+				t.tabIndex = on ? 0 : -1;
+				document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+			{rdelim});
+			if (focus) {ldelim} tab.focus(); {rdelim}
+		{rdelim}
+		if (!document.getElementById('confManagerInstitutionErrors')) {ldelim}
+			list.hidden = false;
+			show(tabs[0]);
+			list.addEventListener('click', function(e) {ldelim}
+				var tab = e.target.closest('[role=tab]');
+				if (tab) {ldelim} show(tab); {rdelim}
+			{rdelim});
+			list.addEventListener('keydown', function(e) {ldelim}
+				var step = {ldelim}ArrowRight: 1, ArrowLeft: -1{rdelim}[e.key];
+				if (step) {ldelim}
+					e.preventDefault();
+					show(tabs[(tabs.indexOf(document.activeElement) + step + tabs.length) % tabs.length], true);
+				{rdelim}
+			{rdelim});
+		{rdelim}
 	{rdelim});
 </script>
 
@@ -28,8 +58,17 @@
 
 	<p>{translate key="plugins.generic.conferenceManager.institution.intro"}</p>
 
+	<div class="cmProfile__tabs" role="tablist" aria-label="{translate key="plugins.generic.conferenceManager.institution.title"}" hidden>
+		<button type="button" class="cmProfile__tab" role="tab" id="cmProfileTabMain" aria-controls="cmProfileMain">{translate key="plugins.generic.conferenceManager.institution.section.main"}</button>
+		<button type="button" class="cmProfile__tab" role="tab" id="cmProfileTabSigners" aria-controls="cmProfileSigners">{translate key="plugins.generic.conferenceManager.signers"}</button>
+		<button type="button" class="cmProfile__tab" role="tab" id="cmProfileTabAccounts" aria-controls="cmProfileAccounts">{translate key="plugins.generic.conferenceManager.paymentAccounts"}</button>
+		<button type="button" class="cmProfile__tab" role="tab" id="cmProfileTabPrivacy" aria-controls="cmProfilePrivacy">{translate key="plugins.generic.conferenceManager.institution.section.privacy"}</button>
+		<button type="button" class="cmProfile__tab" role="tab" id="cmProfileTabAdditional" aria-controls="cmProfileAdditional">{translate key="plugins.generic.conferenceManager.institution.section.additional"}</button>
+	</div>
+
+	<section class="cmProfile__panel" id="cmProfileMain" role="tabpanel" aria-labelledby="cmProfileTabMain">
 	{fbvFormArea id="confManagerInstitutionMain" title="plugins.generic.conferenceManager.institution.section.main"}
-		{fbvFormSection label="plugins.generic.conferenceManager.field.jurisdiction" description="plugins.generic.conferenceManager.institution.jurisdiction.description"}
+		{fbvFormSection for="jurisdiction" label="plugins.generic.conferenceManager.field.jurisdiction" description="plugins.generic.conferenceManager.institution.jurisdiction.description"}
 			{fbvElement type="select" id="jurisdiction" from=$jurisdictionOptions selected=$jurisdiction translate=false size=$fbvStyles.size.MEDIUM}
 		{/fbvFormSection}
 		{fbvFormSection}
@@ -42,7 +81,7 @@
 		{fbvFormSection label="plugins.generic.conferenceManager.field.shortName"}
 			{fbvElement type="text" id="shortName" value=$shortName multilingual=true maxlength="500"}
 		{/fbvFormSection}
-		{fbvFormSection label=$legalIdLabel}
+		{fbvFormSection for="legalId" label=$legalIdLabel}
 			{fbvElement type="text" id="legalId" value=$legalId maxlength="32" size=$fbvStyles.size.SMALL}
 		{/fbvFormSection}
 		{foreach from=$extraFields item=field}
@@ -58,35 +97,13 @@
 			{fbvElement type="url" id="website" label="plugins.generic.conferenceManager.field.website" value=$website inline=true size=$fbvStyles.size.MEDIUM}
 		{/fbvFormSection}
 	{/fbvFormArea}
+	</section>
 
-	{fbvFormArea id="confManagerInstitutionPrivacy" title="plugins.generic.conferenceManager.institution.section.privacy"}
-		{fbvFormSection label="plugins.generic.conferenceManager.field.privacyNotice" description="plugins.generic.conferenceManager.institution.privacyNotice.description"}
-			{fbvElement type="textarea" id="privacyNotice" value=$privacyNotice multilingual=true rich=true}
-			{if $privacyNoticeSample}
-				<details class="cmSample">
-					<summary>{translate key="plugins.generic.conferenceManager.institution.sample"}</summary>
-					<p class="description">{translate key="plugins.generic.conferenceManager.institution.sample.description"}</p>
-					<div class="cmSample__text">{$privacyNoticeSample}</div>
-				</details>
-			{/if}
-		{/fbvFormSection}
-		{fbvFormSection label="plugins.generic.conferenceManager.field.privacyContact"}
-			{fbvElement type="text" id="privacyContact" value=$privacyContact multilingual=true maxlength="500"}
-		{/fbvFormSection}
-		{fbvFormSection label="plugins.generic.conferenceManager.field.retentionNotice"}
-			{fbvElement type="textarea" id="retentionNotice" value=$retentionNotice multilingual=true rows=3}
-			{if $retentionNoticeSample}
-				<details class="cmSample">
-					<summary>{translate key="plugins.generic.conferenceManager.institution.sample"}</summary>
-					<pre class="cmSample__text">{$retentionNoticeSample|escape}</pre>
-				</details>
-			{/if}
-		{/fbvFormSection}
-	{/fbvFormArea}
-
+	<section class="cmProfile__panel" id="cmProfileSigners" role="tabpanel" aria-labelledby="cmProfileTabSigners">
 	{fbvFormArea id="confManagerInstitutionSigners" title="plugins.generic.conferenceManager.signers"}
 		<p class="description">{translate key="plugins.generic.conferenceManager.signers.description"}</p>
 		{foreach from=$signerRows item=row key=i}
+			{if !$row.id}<details class="confManager_new"{if empty($row.isEmpty)} open{/if}><summary>{translate key="plugins.generic.conferenceManager.signers.add"}</summary>{/if}
 			<fieldset class="confManager_row">
 				<legend>{if $row.id}{translate key="plugins.generic.conferenceManager.signers"} #{$i+1}{else}{translate key="plugins.generic.conferenceManager.signers.add"}{/if}</legend>
 				<input type="hidden" name="signers[{$i}][id]" value="{$row.id|escape}" />
@@ -110,12 +127,16 @@
 					<label class="confManager_inline"><input type="checkbox" name="signers[{$i}][remove]" value="1" /> {translate key="plugins.generic.conferenceManager.remove"}</label>
 				{/if}
 			</fieldset>
+			{if !$row.id}</details>{/if}
 		{/foreach}
 	{/fbvFormArea}
+	</section>
 
+	<section class="cmProfile__panel" id="cmProfileAccounts" role="tabpanel" aria-labelledby="cmProfileTabAccounts">
 	{fbvFormArea id="confManagerInstitutionAccounts" title="plugins.generic.conferenceManager.paymentAccounts"}
 		<p class="description">{translate key="plugins.generic.conferenceManager.paymentAccounts.description" variables=$purposeVariables}</p>
 		{foreach from=$accountRows item=row key=i}
+			{if !$row.id}<details class="confManager_new"{if empty($row.isEmpty)} open{/if}><summary>{translate key="plugins.generic.conferenceManager.paymentAccounts.add"}</summary>{/if}
 			<fieldset class="confManager_row">
 				<legend>{if $row.id}{translate key="plugins.generic.conferenceManager.paymentAccounts"} #{$i+1}{else}{translate key="plugins.generic.conferenceManager.paymentAccounts.add"}{/if}</legend>
 				<input type="hidden" name="paymentAccounts[{$i}][id]" value="{$row.id|escape}" />
@@ -167,9 +188,39 @@
 					<label class="confManager_inline"><input type="checkbox" name="paymentAccounts[{$i}][remove]" value="1" /> {translate key="plugins.generic.conferenceManager.remove"}</label>
 				{/if}
 			</fieldset>
+			{if !$row.id}</details>{/if}
 		{/foreach}
 	{/fbvFormArea}
+	</section>
 
+	<section class="cmProfile__panel" id="cmProfilePrivacy" role="tabpanel" aria-labelledby="cmProfileTabPrivacy">
+	{fbvFormArea id="confManagerInstitutionPrivacy" title="plugins.generic.conferenceManager.institution.section.privacy"}
+		{fbvFormSection label="plugins.generic.conferenceManager.field.privacyNotice" description="plugins.generic.conferenceManager.institution.privacyNotice.description"}
+			{fbvElement type="textarea" id="privacyNotice" value=$privacyNotice multilingual=true rich=true}
+			{if $privacyNoticeSample}
+				<details class="cmSample">
+					<summary>{translate key="plugins.generic.conferenceManager.institution.sample"}</summary>
+					<p class="description">{translate key="plugins.generic.conferenceManager.institution.sample.description"}</p>
+					<div class="cmSample__text">{$privacyNoticeSample}</div>
+				</details>
+			{/if}
+		{/fbvFormSection}
+		{fbvFormSection label="plugins.generic.conferenceManager.field.privacyContact"}
+			{fbvElement type="text" id="privacyContact" value=$privacyContact multilingual=true maxlength="500"}
+		{/fbvFormSection}
+		{fbvFormSection label="plugins.generic.conferenceManager.field.retentionNotice"}
+			{fbvElement type="textarea" id="retentionNotice" value=$retentionNotice multilingual=true rows=3}
+			{if $retentionNoticeSample}
+				<details class="cmSample">
+					<summary>{translate key="plugins.generic.conferenceManager.institution.sample"}</summary>
+					<pre class="cmSample__text">{$retentionNoticeSample|escape}</pre>
+				</details>
+			{/if}
+		{/fbvFormSection}
+	{/fbvFormArea}
+	</section>
+
+	<section class="cmProfile__panel" id="cmProfileAdditional" role="tabpanel" aria-labelledby="cmProfileTabAdditional">
 	{fbvFormArea id="confManagerInstitutionSubmissions" title="plugins.generic.conferenceManager.institution.section.submissions"}
 		{fbvFormSection list=true description="plugins.generic.conferenceManager.institution.allowRegularSubmissions.description"}
 			{fbvElement type="checkbox" id="allowRegularSubmissions" value="1" checked=$allowRegularSubmissions label="plugins.generic.conferenceManager.institution.allowRegularSubmissions"}
@@ -178,12 +229,19 @@
 
 	{fbvFormArea id="confManagerInstitutionImport" title="plugins.generic.conferenceManager.institution.section.importExport"}
 		<p><a href="{$exportUrl|escape}" download>{translate key="plugins.generic.conferenceManager.institution.export"}</a></p>
-		{fbvFormSection label="plugins.generic.conferenceManager.institution.import" description="plugins.generic.conferenceManager.institution.import.description"}
+		{fbvFormSection for="importJson" label="plugins.generic.conferenceManager.institution.import" description="plugins.generic.conferenceManager.institution.import.description"}
 			{fbvElement type="textarea" id="importJson" value="" rows=4}
 		{/fbvFormSection}
 	{/fbvFormArea}
+	</section>
 
 	<style>
+		#confManagerInstitutionForm .cmProfile__tabs:not([hidden]) {ldelim} display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 1rem 0 1.5rem; border-bottom: 1px solid #ddd; {rdelim}
+		#confManagerInstitutionForm .cmProfile__tab {ldelim} background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; padding: .5rem 0; font: inherit; font-weight: 600; color: #006798; cursor: pointer; {rdelim}
+		#confManagerInstitutionForm .cmProfile__tab:hover {ldelim} border-bottom-color: #bbb; {rdelim}
+		#confManagerInstitutionForm .cmProfile__tab[aria-selected=true] {ldelim} border-bottom-color: #006798; color: #222; {rdelim}
+		#confManagerInstitutionForm .confManager_new {ldelim} margin: 0 0 1rem; {rdelim}
+		#confManagerInstitutionForm .confManager_new summary {ldelim} cursor: pointer; font-weight: 600; color: #006798; padding: .5rem 0; {rdelim}
 		#confManagerInstitutionForm .confManager_row {ldelim} border: 1px solid #ddd; padding: 0.5rem 1rem; margin: 0 0 1rem; {rdelim}
 		#confManagerInstitutionForm .confManager_row label {ldelim} display: inline-block; min-width: 45%; margin: 0 1rem 0.5rem 0; vertical-align: top; {rdelim}
 		#confManagerInstitutionForm .confManager_row label input.text,

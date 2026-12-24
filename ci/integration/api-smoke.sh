@@ -106,9 +106,13 @@ ok "scheduled closing of calls"
 
 # Submission wizard step, checks on submit, participants, co-author links (REG-02…04, EDN-03).
 # The "log" mailer writes letters to the PHP error log; in OJS 3.5.0-5 it fails (no storagePath()).
+# With pipefail "docker logs | grep -q" fails at random (SIGPIPE), hence the here-string.
+mailed() { for _ in 1 2 3 4 5; do grep -q -- "$1" <<<"$(docker logs "${OJS_CONTAINER:-ojs}" 2>&1)" && return 0; sleep 1; done; return 1; }
 maillog=0
 if docker exec "${OJS_CONTAINER:-ojs}" grep -q 'function storagePath' lib/pkp/classes/core/PKPContainer.php; then
   docker exec "${OJS_CONTAINER:-ojs}" sed -i 's/^default = sendmail/default = log/' config.inc.php; maillog=1
+  # OJS 3.6 logs to files by default; the letters are read from the container's output.
+  docker exec "${OJS_CONTAINER:-ojs}" sed -i 's/^;* *log_channel *=.*/log_channel = stderr/' config.inc.php
 fi
 form() { curl -s -b "$jar" -X POST -H "X-Csrf-Token: $csrf" -H "X-Http-Method-Override: PUT" "$@" -w '\n%{http_code}'; }
 lc() { docker exec -w /var/www/html "${OJS_CONTAINER:-ojs}" php cm-lifecycle.php "$@" 2>&1 | grep -v "PHP Deprecated"; }
@@ -116,13 +120,18 @@ oc="$(post "$api/editions" '{"path":"open-call","status":"cfp_open","eventType":
 oid="$(head -1 <<<"$oc" | j 'd["id"]')"
 [ "$(post "$api/editions" '{"path":"confirm","name":{"uk":"x"},"eventType":"webinar","startsAt":"2027-01-01 10:00","endsAt":"2027-01-01 11:00"}' | tail -1)" = 400 ] || fail "reserved edition path"
 ag="$(lc author-group confa)"
+# OJS 3.6: a contributor has a type and roles instead of a user group.
+crole=""
+if docker exec "${OJS_CONTAINER:-ojs}" test -f lib/pkp/classes/author/contributorRole/ContributorType.php; then
+  crole=",\"contributorType\":\"PERSON\",\"contributorRoles\":[$(lc author-role confa)]"
+fi
 newsub() {
   local s; s="$(post "$B/confa/api/v1/submissions" '{"sectionId":1,"locale":"uk"}')"
   [ "$(tail -1 <<<"$s")" = 200 ] || fail "create submission: $s"
   sid="$(head -1 <<<"$s" | j 'd["id"]')"; pub="$(head -1 <<<"$s" | j 'd["currentPublicationId"]')"
   P="$B/confa/api/v1/submissions/$sid/publications/$pub"
   for who in '"givenName":{"uk":"Адмін"},"familyName":{"uk":"Сайту"},"email":"admin@example.org"' '"givenName":{"uk":"Олена"},"familyName":{"uk":"Коваль"},"email":"Olena@example.org"'; do
-    [ "$(post "$P/contributors" "{$who,\"country\":\"UA\",\"userGroupId\":$ag,\"includeInBrowse\":true}" | tail -1)" = 200 ] || fail "add contributor"
+    [ "$(post "$P/contributors" "{$who,\"country\":\"UA\",\"userGroupId\":$ag,\"includeInBrowse\":true$crole}" | tail -1)" = 200 ] || fail "add contributor: $(post "$P/contributors" "{$who,\"country\":\"UA\",\"userGroupId\":$ag,\"includeInBrowse\":true$crole}" | head -c 400)"
   done
   [ "$(form "$P" --data-urlencode 'title[uk]=Тези про освіту' --data-urlencode 'abstract[uk]=<p>Зміст.</p>' | tail -1)" = 200 ] || fail "title"
   printf '%%PDF-1.4\n' > /tmp/cm-t.pdf
@@ -284,7 +293,7 @@ num="$(j 'd["items"][0]["number"]' <<<"$mi")"
 [[ "$num" =~ ^20[0-9]{2}-00001$ ]] || fail "FEE-05 number format: $num"
 j 'd["items"][0]["instructions"]' <<<"$mi" | grep -q 'номер картки' || fail "FEE-14: UA card warning"
 if [ "$maillog" = 1 ]; then
-  docker logs "${OJS_CONTAINER:-ojs}" 2>&1 | grep -q "$num" || fail "FEE-04: letter with the invoice number"
+  mailed "$num" || fail "FEE-04: letter with the invoice number"
 fi
 pdf="$(mktemp)"
 curl -s -L -b "$pj1" "$B/confa/uk/conference/invoice/$inv" -D /tmp/cm-ph.txt -o "$pdf"
@@ -359,7 +368,7 @@ rej="$(post "$api/proofs/$prid/reject" '{"note":"Сума не збігаєть�
 [ "$(post "$api/proofs/$prid/accept" '{}' | tail -1)" = 409 ] || fail "a reviewed receipt cannot be accepted"
 grep -q 'Сума не збігається' <<<"$(curl -s -L -b "$pj3" "$myurl")" || fail "rejection note in the cabinet"
 if [ "$maillog" = 1 ]; then
-  docker logs "${OJS_CONTAINER:-ojs}" 2>&1 | grep -q 'Сума не збігається' || fail "FEE-10: rejection letter"
+  mailed 'Сума не збігається' || fail "FEE-10: rejection letter"
 fi
 up="$(curl -s -b "$pj3" -H "X-Csrf-Token: $p3csrf" -F "file=@$rcpt;filename=again.pdf" "$api/me/invoices/$inv3/proofs" -w '\n%{http_code}')"
 [ "$(tail -1 <<<"$up")" = 200 ] && [ "$(head -1 <<<"$up" | j 'd["warnings"]')" = "['duplicate']" ] || fail "re-upload after rejection with a duplicate warning: $up"
@@ -551,6 +560,7 @@ cnt="$(head -1 <<<"$pv" | j 'd["count"]')"
 [ "$cnt" -ge 2 ] || fail "COM-02 preview: $pv"
 [ "$(post "$api/editions/$did/campaigns/test" '{"subject":"Програма","body":"Шановні {$unknown}"}' | tail -1)" = 400 ] || fail "unknown variable"
 [ "$(post "$api/editions/$did/campaigns/test" '{"subject":"Програма {$conferenceName}","body":"Шановні {$recipientName}, програма в кабінеті: {$cabinetUrl}"}' | tail -1)" = 200 ] || fail "test letter"
+cstart="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 cs="$(post "$api/editions/$did/campaigns" '{"subject":"Програма {$conferenceName}","body":"Шановні {$recipientName}, програма в кабінеті: {$cabinetUrl}"}')"
 [ "$(tail -1 <<<"$cs")" = 202 ] || fail "COM-02 start: $cs"
 cid="$(head -1 <<<"$cs" | j 'd["id"]')"
@@ -560,6 +570,8 @@ cst="$(curl -s -b "$jar" "$api/campaigns/$cid")"
 [ "$(j 'd["finished"], d["counts"]["sent"], d["total"]' <<<"$cst")" = "(True, $cnt, $cnt)" ] || fail "COM-02 delivery: $cst"
 [ "$(curl -s -b "$jar" "$api/editions/$did/campaigns" | j 'len(d["items"])')" = 1 ] || fail "mailings of the edition"
 if [ "$maillog" = 1 ]; then
+  # The queue may also run after a web request; then the letters are in the container's log.
+  jout+="$(docker logs --since "$cstart" "${OJS_CONTAINER:-ojs}" 2>&1)"
   for e in admin@example.org olena@example.org; do grep -q "$e" <<<"$jout" || fail "mailing letter to $e: $(head -c 600 <<<"$jout")"; done
 fi
 ok "COM-02 mailing of $cnt letters through the queue, test letter, variables"
@@ -767,7 +779,7 @@ cmy="$(curl -s -L -c "$cj" -b "$cj" "$B/confa/uk/conference/my")"
 grep -q 'name="claimEmail"' <<<"$cmy" || fail "the cabinet offers to confirm the address"
 ctok="$(sed -n 's/.*name="csrfToken" value="\([^"]*\)".*/\1/p' <<<"$cmy" | head -1)"
 grep -q 'claimer1@example.org' <<<"$(curl -s -L -c "$cj" -b "$cj" "$B/confa/uk/conference/my" --data "csrfToken=$ctok&claimEmail=1")" || fail "the letter is sent"
-[ "$(docker exec ojsdb sh -c 'command -v mariadb >/dev/null && mariadb -uojs -pojs -N -e "select count(*) from conf_email_claims where token_hash is not null" ojs || psql -U ojs -d ojs -tAc "select count(*) from conf_email_claims where token_hash is not null"' | tr -d ' ')" = 1 ] || fail "one pending confirmation"
+[ "$(docker exec "${OJS_DB_CONTAINER:-ojsdb}" sh -c 'command -v mariadb >/dev/null && mariadb -uojs -pojs -N -e "select count(*) from conf_email_claims where token_hash is not null" ojs || psql -U ojs -d ojs -tAc "select count(*) from conf_email_claims where token_hash is not null"' | tr -d ' ')" = 1 ] || fail "one pending confirmation"
 [[ "$(curl -s -L -c "$cj" -b "$cj" -o /dev/null -w '%{url_effective}' "$B/confa/uk/conference/my?claim=wrong")" == *claimed=0* ]] || fail "a wrong link"
 ctoken="$(lc claim-token claimer1 | tail -1)"
 [[ "$(curl -s -L -c "$cj" -b "$cj" -o /dev/null -w '%{url_effective}' "$B/confa/uk/conference/my?claim=$ctoken")" == *claimed=1* ]] || fail "the link from the letter"

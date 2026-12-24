@@ -59,7 +59,7 @@ head -1 <<<"$r" | py "assert d['gateway'] == 'liqpay' and d['sandbox'] and d['se
 r="$(send PUT "$api/payment-gateway" '{"gateway":"liqpay","sandbox":true,"values":{"publicKey":"'"$PUB"'","privateKey":""}}')"
 [ "$(tail -1 <<<"$r")" = 200 ] || fail "PAY-09 an empty secret keeps the stored one: $r"
 # Security audit 0.33: the private key is stored encrypted, never as it is.
-stored="$(docker exec ojsdb sh -c "command -v mariadb >/dev/null && mariadb -uojs -pojs -N -e \"select setting_value from plugin_settings where plugin_name='conferencemanagerplugin' and setting_name='paymentGateway'\" ojs || psql -U ojs -d ojs -tAc \"select setting_value from plugin_settings where plugin_name='conferencemanagerplugin' and setting_name='paymentGateway'\"")"
+stored="$(docker exec "${OJS_DB_CONTAINER:-ojsdb}" sh -c "command -v mariadb >/dev/null && mariadb -uojs -pojs -N -e \"select setting_value from plugin_settings where plugin_name='conferencemanagerplugin' and setting_name='paymentGateway'\" ojs || psql -U ojs -d ojs -tAc \"select setting_value from plugin_settings where plugin_name='conferencemanagerplugin' and setting_name='paymentGateway'\"")"
 grep -q 'cmenc1:' <<<"$stored" || fail "PAY-09 the private key must be stored encrypted: $stored"
 grep -q "$PRIV" <<<"$stored" && fail "PAY-09 the private key is stored as plain text"
 r="$(send POST "$A/payment-rules" "{\"mode\":\"acquiring\",\"categoryId\":$stud}")"

@@ -40,13 +40,15 @@
 
 /* Public pages of the Conference Manager plugin; neutral, inherits the theme. */
 .cmEdition__meta { display: flex; flex-wrap: wrap; gap: .5rem; margin: .25rem 0 1rem; }
-.cmEdition__meta span { border: 1px solid currentColor; border-radius: 1rem; padding: .125rem .625rem; font-size: .8125rem; opacity: .85; }
+.cmEdition__meta { color: var(--cm-muted); font-size: .875rem; }
+.cmEdition__meta span + span::before { content: "·"; margin-inline-end: .5rem; color: var(--cm-muted); font-weight: 400; }
 .cmEdition__facts { display: grid; grid-template-columns: minmax(10rem, max-content) 1fr; gap: .375rem 1.25rem; margin: 1rem 0 1.5rem; }
 .cmEdition__facts dt { font-weight: 700; }
 .cmEdition__facts dd { margin: 0; }
 .cmEdition__tz { opacity: .7; font-size: .875em; }
-.cmEdition__call { border-inline-start: 4px solid var(--cm-border-strong); padding: .75rem 1rem; margin: 1rem 0 1.5rem; background: rgba(0,0,0,.03); }
-.cmEdition__call--open { border-color: var(--cm-success); }
+.cmEdition__call { border: 1px solid var(--cm-border); border-inline-start: 3px solid var(--cm-border-strong); padding: .75rem 1rem; margin: 1rem 0; }
+.cmEdition__call p { margin: 0 0 .5rem; }
+.cmEdition__call--open { border-inline-start-color: var(--cm-success); }
 .cmEdition__button { display: inline-block; padding: .5rem 1rem; border-radius: var(--cm-radius); background: var(--cm-accent); color: var(--cm-on-accent) !important; text-decoration: none; font-weight: 700; }
 .cmEdition__draft { background: var(--cm-warning-surface); border: 1px solid var(--cm-warning); padding: .5rem .75rem; }
 .cmEdition__section { margin: 1.5rem 0; }
@@ -54,12 +56,13 @@
 .cmUpcoming__filters label { display: flex; flex-direction: column; gap: .25rem; font-size: .875rem; font-weight: 700; }
 .cmUpcoming__list { list-style: none; padding: 0; margin: 0; }
 .cmUpcoming__item { border-bottom: 1px solid rgba(0,0,0,.12); padding: 1rem 0; }
+.cmUpcoming__item p { margin: .25rem 0 0; line-height: 1.5; }
 .cmUpcoming__item h2 { margin: 0 0 .25rem; font-size: 1.25rem; }
 .cmUpcoming__item h3 { margin: 0 0 .25rem; font-size: 1.125rem; }
 .cmEditionsPage__heading { margin: 1.5rem 0 .5rem; font-size: 1.25rem; }
 .cmHomeEditions { margin: 0 0 2rem; }
 .cmHomeEditions > h2 { margin: 0 0 .5rem; }
-.cmUpcoming__open { color: var(--cm-success); }
+.cmUpcoming__open { color: var(--cm-success); font-weight: 700; }
 .cmUpcoming__pages { display: flex; gap: 1rem; margin-top: 1rem; }
 @media (max-width: 600px) { .cmEdition__facts { grid-template-columns: 1fr; } .cmEdition__facts dd { margin-bottom: .5rem; } }
 
@@ -105,6 +108,10 @@
 .cmMy { list-style: none; padding: 0; }
 .cmMy__item { border-top: 1px solid rgba(0, 0, 0, .12); padding: 1rem 0; }
 .cmMy__item--cancelled { opacity: .7; }
+.cmMy .cmEdition__dates { display: grid; grid-template-columns: minmax(8rem, max-content) 1fr; gap: .25rem 1.25rem; margin: 0 0 .75rem; line-height: 1.5; }
+.cmMy .cmEdition__dates dt { margin: 0; color: var(--cm-muted); font-weight: 400; }
+.cmMy .cmEdition__dates dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 480px) { .cmMy .cmEdition__dates { grid-template-columns: 1fr; gap: 0; } .cmMy .cmEdition__dates dd { margin-bottom: .375rem; } }
 .cmMy__title { font-size: 1.15em; margin: 0 0 .5rem; }
 .cmMy__deadline { margin-left: .75rem; font-size: .9em; }
 .cmMy__section { margin-top: 2rem; }

@@ -36,7 +36,7 @@ class ConferenceAbstractAccepted extends RequestRevisions
         return AbstractAccepted::DECISION;
     }
 
-    public function getLabel(?string $locale = null): string
+    public function getLabel(?string $locale = null, ?Submission $submission = null): string
     {
         return __(self::K . 'label', [], $locale);
     }

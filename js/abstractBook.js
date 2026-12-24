@@ -31,11 +31,9 @@
 		props: {
 			/** .../conference/editions/{id} */
 			apiUrl: { type: String, required: true },
-			editionName: { type: String, default: '' },
 			csrfToken: { type: String, required: true },
 			i18n: { type: Object, required: true },
 		},
-		emits: ['back'],
 		data: function () {
 			return { isLoading: true, busy: false, data: null, form: null, errors: {}, texts: TEXTS };
 		},
@@ -108,8 +106,7 @@
 		template: '\
 <div class="cmEditions cmBook">\
 	<div class="cmEditions__toolbar">\
-		<h2 class="cmFees__title">{{ t(\'book.title\') }}<span v-if="editionName">: {{ editionName }}</span></h2>\
-		<pkp-button @click="$emit(\'back\')">{{ t(\'back\') }}</pkp-button>\
+		<h2 class="cmFees__title">{{ t(\'book.title\') }}</h2>\
 	</div>\
 	<p class="cmEditions__note">{{ t(\'book.help\') }}</p>\
 	<div v-if="isLoading" class="cmEditions__loading"><spinner></spinner> {{ t(\'loading\') }}</div>\

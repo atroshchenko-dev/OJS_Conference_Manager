@@ -57,6 +57,7 @@ class ConferenceLifecycleTool extends \PKP\cliTool\CommandLineTool
                 'run-windows-task' => $this->runWindowsTask(),
                 'run-reminders-task' => $this->runRemindersTask(),
                 'author-group' => $this->authorGroup($this->argv[1]),
+                'author-role' => $this->authorRole($this->argv[1]),
                 'new-token' => $this->newToken($this->argv[1], $this->argv[2]),
                 'new-user' => $this->newUser($this->argv[1], $this->argv[2], $this->argv[3], $this->argv[4] ?? 'reader'),
                 'ids' => $this->ids($this->argv[1]),
@@ -242,6 +243,13 @@ class ConferenceLifecycleTool extends \PKP\cliTool\CommandLineTool
         $task = new \APP\plugins\generic\conferenceManager\classes\Tasks\ReminderTask();
         $task->execute() || throw new RuntimeException('task failed');
         echo "OK reminders task\n";
+    }
+
+    /** OJS 3.6: the id of the contributor role "Author" of a journal. */
+    private function authorRole(string $path): void
+    {
+        $contextId = (int) DB::table('journals')->where('path', $path)->value('journal_id');
+        echo (int) DB::table('contributor_roles')->where('context_id', $contextId)->where('contributor_role_identifier', 'AUTHOR')->value('contributor_role_id'), "\n";
     }
 
     /** Prints the id of the first author group of the context (for the API smoke test). */

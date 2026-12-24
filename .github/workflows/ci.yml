@@ -63,11 +63,13 @@ jobs:
       - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with: { php-version: '8.3', extensions: bcmath, tools: composer }
       - run: composer install --no-interaction --no-progress
-      - name: OJS 3.5.0-6 source from the official image
+      - name: OJS 3.5.0-7 source from the official image
         run: |
-          docker create --name ojsref pkpofficial/ojs:3_5_0-6
+          docker create --name ojsref pkpofficial/ojs:3_5_0-7
           docker cp ojsref:/var/www/html "$RUNNER_TEMP/ojs"
           docker rm ojsref
+      - name: Hooks, classes, repositories and components the plugin uses exist
+        run: php ci/check-ojs-api.php "$RUNNER_TEMP/ojs"
       - run: OJS_ROOT="$RUNNER_TEMP/ojs" vendor/bin/phpstan analyse --no-progress --memory-limit=2G -c ci/phpstan-ojs.neon
 
   build:
@@ -86,8 +88,9 @@ jobs:
       fail-fast: false
       matrix:
         db: [mariadb, postgres]
-        ojs: ['3_5_0-6']
+        ojs: ['3_5_0-7']
         include:
+          - { db: mariadb, ojs: '3_5_0-6' }
           - { db: mariadb, ojs: '3_5_0-5' }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

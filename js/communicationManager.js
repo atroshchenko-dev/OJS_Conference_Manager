@@ -70,11 +70,9 @@
 			/** .../conference */
 			apiUrl: { type: String, required: true },
 			editionId: { type: Number, required: true },
-			editionName: { type: String, default: '' },
 			csrfToken: { type: String, required: true },
 			i18n: { type: Object, required: true },
 		},
-		emits: ['back'],
 		data: function () {
 			return { data: null, error: '', dimension: '', report: null, reportError: '' };
 		},
@@ -120,9 +118,8 @@
 		template: '\
 <div class="cmEditions cmDashboard">\
 	<div class="cmEditions__toolbar">\
-		<h2>{{ t(\'dashboard.title\') }}: {{ editionName }}</h2>\
+		<h2>{{ t(\'dashboard.title\') }}</h2>\
 		<pkp-button @click="load">{{ t(\'dashboard.refresh\') }}</pkp-button>\
-		<pkp-button @click="$emit(\'back\')">{{ t(\'back\') }}</pkp-button>\
 	</div>\
 	<p v-if="error" class="cmPanel__error" role="alert">{{ error }}</p>\
 	<p v-else-if="!data">{{ t(\'loading\') }}</p>\
@@ -204,14 +201,12 @@
 		props: {
 			apiUrl: { type: String, required: true },
 			editionId: { type: Number, required: true },
-			editionName: { type: String, default: '' },
 			csrfToken: { type: String, required: true },
 			uiLocale: { type: String, default: '' },
 			submissionMode: { type: String, default: '' },
 			options: { type: Object, default: function () { return { roles: [], payments: [] }; } },
 			i18n: { type: Object, required: true },
 		},
-		emits: ['back'],
 		data: function () {
 			return {
 				filter: { role: '', categoryId: '', payment: '', section: '', accepted: false, fullText: '' },
@@ -346,8 +341,7 @@
 		template: '\
 <div class="cmEditions cmCampaigns">\
 	<div class="cmEditions__toolbar">\
-		<h2>{{ t(\'campaign.title\') }}: {{ editionName }}</h2>\
-		<pkp-button @click="$emit(\'back\')">{{ t(\'back\') }}</pkp-button>\
+		<h2>{{ t(\'campaign.title\') }}</h2>\
 	</div>\
 	<p class="cmEditions__hint">{{ t(\'campaign.description\') }}</p>\
 	<div v-if="active" class="cmDecisions__run" role="status">\

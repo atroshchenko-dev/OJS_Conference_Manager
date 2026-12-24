@@ -24,11 +24,9 @@
 		props: {
 			/** .../conference/editions/{id} */
 			apiUrl: { type: String, required: true },
-			editionName: { type: String, default: '' },
 			csrfToken: { type: String, required: true },
 			i18n: { type: Object, required: true },
 		},
-		emits: ['back'],
 		data: function () {
 			return { isLoading: true, busy: false, data: null, form: { biddingUntil: '', reviewersPerSubmission: '2' }, errors: {}, picked: {} };
 		},
@@ -129,8 +127,7 @@
 		template: '\
 <div class="cmEditions cmBidding">\
 	<div class="cmEditions__toolbar">\
-		<h2 class="cmFees__title">{{ t(\'bids.manager\') }}<span v-if="editionName">: {{ editionName }}</span></h2>\
-		<pkp-button @click="$emit(\'back\')">{{ t(\'back\') }}</pkp-button>\
+		<h2 class="cmFees__title">{{ t(\'bids.manager\') }}</h2>\
 	</div>\
 	<div v-if="isLoading" class="cmEditions__loading"><spinner></spinner> {{ t(\'loading\') }}</div>\
 	<template v-else-if="data">\

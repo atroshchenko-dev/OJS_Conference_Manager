@@ -83,7 +83,10 @@ final class NavigationMenuGateway implements ConferenceMenu
     {
         /** @var NavigationMenuDAO $dao */
         $dao = DAORegistry::getDAO('NavigationMenuDAO');
-        foreach ($dao->getByArea($contextId, 'primary')->toArray() as $menu) {
+        // OJS 3.5 returns a result factory, OJS 3.6 an array.
+        /** @var array<\PKP\navigationMenu\NavigationMenu>|\PKP\db\DAOResultFactory<\PKP\navigationMenu\NavigationMenu> $menus */
+        $menus = $dao->getByArea($contextId, 'primary');
+        foreach (is_array($menus) ? $menus : $menus->toArray() as $menu) {
             return $menu;
         }
         return null;

@@ -22,12 +22,10 @@
 		props: {
 			/** .../conference/editions/{id} */
 			apiUrl: { type: String, required: true },
-			editionName: { type: String, default: '' },
 			formsUrl: { type: String, default: '' },
 			csrfToken: { type: String, required: true },
 			i18n: { type: Object, required: true },
 		},
-		emits: ['back'],
 		data: function () {
 			return { isLoading: true, busy: false, data: null, form: { abstractFormId: '', paperFormId: '' }, errors: {} };
 		},
@@ -89,8 +87,7 @@
 		template: '\
 <div class="cmEditions cmReviewSettings">\
 	<div class="cmEditions__toolbar">\
-		<h2 class="cmFees__title">{{ t(\'review.settings.title\') }}<span v-if="editionName">: {{ editionName }}</span></h2>\
-		<pkp-button @click="$emit(\'back\')">{{ t(\'back\') }}</pkp-button>\
+		<h2 class="cmFees__title">{{ t(\'review.settings.title\') }}</h2>\
 	</div>\
 	<div v-if="isLoading" class="cmEditions__loading"><spinner></spinner> {{ t(\'loading\') }}</div>\
 	<template v-else-if="data">\

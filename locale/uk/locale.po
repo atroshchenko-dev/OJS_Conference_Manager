@@ -429,9 +429,6 @@ msgstr "Гроші"
 msgid "plugins.generic.conferenceManager.editions.nav.content"
 msgstr "Подання й програма"
 
-msgid "plugins.generic.conferenceManager.editions.nav.journal"
-msgstr "Для всього журналу"
-
 msgid "plugins.generic.conferenceManager.editions.nav.sections"
 msgstr "Розділи видання"
 
@@ -2256,12 +2253,6 @@ msgstr "Підсумки"
 msgid "plugins.generic.conferenceManager.editions.campaigns"
 msgstr "Розсилки"
 
-msgid "plugins.generic.conferenceManager.editions.reminders"
-msgstr "Нагадування"
-
-msgid "plugins.generic.conferenceManager.editions.audit"
-msgstr "Журнал дій"
-
 msgid "plugins.generic.conferenceManager.dashboard.title"
 msgstr "Підсумки заходу"
 
@@ -2516,9 +2507,6 @@ msgstr "Правило оплати"
 
 msgid "plugins.generic.conferenceManager.editions.certificates"
 msgstr "Сертифікати"
-
-msgid "plugins.generic.conferenceManager.editions.certificateTemplates"
-msgstr "Шаблони сертифікатів"
 
 msgid "plugins.generic.conferenceManager.certificate.type.participation"
 msgstr "Сертифікат учасника"
@@ -5246,7 +5234,7 @@ msgid "plugins.generic.conferenceManager.siteMode.description"
 msgstr "У текстах OJS «журнал» стане «конференцією», а «випуск» стане «збірником матеріалів». На головній сторінці з’являться найближчі заходи. Вимкніть, якщо журнал публікує й звичайні випуски."
 
 msgid "plugins.generic.conferenceManager.siteMode.wizardNote"
-msgstr "Тексти OJS говоритимуть про конференцію, а не журнал, і в головному меню з’явиться пункт «Конференції». Це можна змінити пізніше в розділі «Публічна частина»."
+msgstr "Тексти OJS говоритимуть про конференцію, а не журнал, і в головному меню з’явиться пункт «Конференції». Це можна змінити пізніше на вкладці «Налаштування»."
 
 msgid "plugins.generic.conferenceManager.siteMode.menuItemPresent"
 msgstr "Пункт «Конференції» вже є в головному меню."
@@ -5308,4 +5296,77 @@ msgstr "Підтвердження адреси в кабінеті учасни
 msgid "plugins.generic.conferenceManager.claim.mail.body"
 msgstr "Ви попросили показати у своєму кабінеті учасника записи про участь у заходах журналу «{$contextName}», зроблені для цієї адреси.\n\nЩоб підтвердити, що адреса належить вам, відкрийте посилання, увійшовши в той самий обліковий запис:\n{$url}\n\nПосилання діє {$days} днів. Якщо ви нічого не просили, просто проігноруйте цей лист."
 
+msgid "plugins.generic.conferenceManager.editions.nav.events"
+msgstr "Заходи"
 
+msgid "plugins.generic.conferenceManager.payment.journalWide"
+msgstr "Оплата карткою і шаблони рахунків спільні для всіх заходів журналу:"
+
+msgid "plugins.generic.conferenceManager.settings.title"
+msgstr "Налаштування"
+
+msgid "plugins.generic.conferenceManager.settings.heading"
+msgstr "Налаштування для всіх заходів"
+
+msgid "plugins.generic.conferenceManager.settings.intro"
+msgstr "Ці налаштування задають один раз для журналу. Дати, оргвнески й програма кожного заходу змінюються в самому заході."
+
+msgid "plugins.generic.conferenceManager.settings.open"
+msgstr "Відкрити"
+
+msgid "plugins.generic.conferenceManager.settings.back"
+msgstr "← До налаштувань"
+
+msgid "plugins.generic.conferenceManager.settings.group.organizer"
+msgstr "Організатор і гроші"
+
+msgid "plugins.generic.conferenceManager.settings.group.letters"
+msgstr "Сертифікати й листи"
+
+msgid "plugins.generic.conferenceManager.settings.group.data"
+msgstr "Дані й службове"
+
+msgid "plugins.generic.conferenceManager.settings.institution"
+msgstr "Профіль закладу"
+
+msgid "plugins.generic.conferenceManager.settings.institution.help"
+msgstr "Назва, код, підписанти, банківські рахунки й тексти про персональні дані. Звідси їх беруть рахунки й сертифікати."
+
+msgid "plugins.generic.conferenceManager.settings.payment"
+msgstr "Оплата карткою й шаблони рахунків"
+
+msgid "plugins.generic.conferenceManager.settings.payment.help"
+msgstr "Підключення платіжного сервісу, вигляд рахунка в PDF і запит податкового номера."
+
+msgid "plugins.generic.conferenceManager.settings.certificates"
+msgstr "Шаблони сертифікатів"
+
+msgid "plugins.generic.conferenceManager.settings.certificates.help"
+msgstr "Вигляд сертифікатів і серія їхніх номерів."
+
+msgid "plugins.generic.conferenceManager.settings.reminders"
+msgstr "Нагадування"
+
+msgid "plugins.generic.conferenceManager.settings.reminders.help"
+msgstr "Автоматичні листи про оплату, повний текст і початок заходу."
+
+msgid "plugins.generic.conferenceManager.settings.privacy"
+msgstr "Персональні дані"
+
+msgid "plugins.generic.conferenceManager.settings.privacy.help"
+msgstr "Строки зберігання, вивантаження й знеособлення даних людини."
+
+msgid "plugins.generic.conferenceManager.settings.audit"
+msgstr "Журнал дій"
+
+msgid "plugins.generic.conferenceManager.settings.audit.help"
+msgstr "Хто й коли змінював заходи, рахунки та налаштування."
+
+msgid "plugins.generic.conferenceManager.settings.legacy"
+msgstr "Старі адреси OCS"
+
+msgid "plugins.generic.conferenceManager.settings.legacy.help"
+msgstr "Потрібно лише після перенесення з OCS: старі посилання ведуть на нові статті."
+
+msgid "plugins.generic.conferenceManager.institution.section.additional"
+msgstr "Інше: подання, перенесення профілю"
