@@ -130,6 +130,29 @@ async function signIn(context, user, password) {
       await audit(a, 'manager: ' + label, '.app__main');
       await formsOf(label);
     }
+    // The settings of the journal: every item of the "Settings" tab.
+    const settings = async () => {
+      await a.goto('about:blank');
+      await a.goto(B + '/confa/uk/manageConference#settings');
+      await a.waitForSelector('.cmSettings__item');
+      await a.waitForTimeout(500);
+    };
+    await settings();
+    const items = (await a.locator('.cmSettings__item strong').allInnerTexts()).map((s) => s.trim());
+    for (const label of items) {
+      await settings();
+      await a.locator('.cmSettings__item', { has: a.locator('strong', { hasText: label }) }).getByRole('button').click();
+      await a.waitForTimeout(2000);
+      const form = await a.locator('#confManagerInstitutionForm').count();
+      await audit(a, 'settings: ' + label, form ? '#confManagerInstitutionForm' : '.app__main');
+      for (let i = 1; form && i < await a.locator('.cmProfile__tab').count(); i++) {
+        await a.locator('.cmProfile__tab').nth(i).click();
+        await audit(a, 'settings: ' + label + ' → ' + (await a.locator('.cmProfile__tab').nth(i).innerText()), '#confManagerInstitutionForm');
+      }
+      if (!form) {
+        await formsOf(label);
+      }
+    }
     // The sections of one edition, through its navigation.
     await openEdition(EDITION);
     const sections = (await a.locator('.cmEditions__sections button').allInnerTexts()).map((s) => s.trim()).filter((s) => s && !UNSAFE.test(s));

@@ -114,6 +114,19 @@ async function section(page, name) {
   await pause(page, 1800);
 }
 
+/** The settings shared by all events of the journal. */
+async function settings(page) {
+  // A change of the hash alone does not reload the page.
+  await page.goto('about:blank');
+  await page.goto(`${J}/manageConference#settings`);
+  await pause(page, 2000);
+}
+
+async function openSetting(page, name) {
+  await page.getByRole('button', { name: `Відкрити: ${name}`, exact: true }).click();
+  await pause(page, 2500);
+}
+
 async function openEdition(page) {
   await page.goto(`${J}/manageConference`);
   await pause(page, 1500);
@@ -130,14 +143,10 @@ async function openEdition(page) {
   await login(m, ...ADMIN);
 
   // ---- 1. Institution profile ----
-  await m.goto(`${J}/management/settings/website`);
-  await pause(m);
-  await m.getByRole('tab', { name: /Плагіни/ }).click();
-  await pause(m, 1500);
-  const row = m.locator('tr', { hasText: 'Менеджер конференцій' }).first();
-  await row.locator('a,button').first().click();
-  await m.getByText('Профіль закладу-організатора', { exact: true }).first().click();
-  await pause(m, 2500);
+  await settings(m);
+  await shot(m, 'm35-settings');
+  await openSetting(m, 'Профіль закладу');
+  const tab = async (name) => { await m.getByRole('tab', { name, exact: true }).click(); await pause(m, 300); };
   const f = m.locator('form:has(select[name=jurisdiction])');
   await f.locator('select[name=jurisdiction]').selectOption('UA');
   await f.locator('select[name=institutionType]').selectOption('university');
@@ -148,14 +157,19 @@ async function openEdition(page) {
   await f.locator('textarea[name="address[uk]"]').fill('вул. Наукова, 1, м. Київ, 01001');
   await f.locator('input[name=contactEmail]').fill('conf@example.org');
   await f.locator('input[name=website]').fill('https://example.org');
+  await tab('Персональні дані');
   await f.locator('input[name="privacyContact[uk]"]').fill('Відповідальна особа: dpo@example.org');
   await f.locator('textarea[name="retentionNotice[uk]"]').fill('Дані учасників зберігаються 3 роки після завершення заходу.');
+  await tab('Підписанти');
+  await f.locator('details:has(input[name="signers[0][fullName][uk]"]) > summary').click();
   await f.locator('input[name="signers[0][fullName][uk]"]').fill('Іваненко Іван Іванович');
   await f.locator('input[name="signers[0][position][uk]"]').fill('Ректор');
   await f.locator('input[name="signers[0][fullName][en]"]').fill('Ivan Ivanenko');
   await f.locator('input[name="signers[0][position][en]"]').fill('Rector');
   const types = f.locator('input[name="signers[0][documentTypes][]"]');
   for (let i = 0; i < (await types.count()); i++) await types.nth(i).check();
+  await tab('Платіжні реквізити');
+  await f.locator('details:has(input[name="paymentAccounts[0][label]"]) > summary').click();
   await f.locator('input[name="paymentAccounts[0][label]"]').fill('Основний рахунок університету');
   await f.locator('input[name="paymentAccounts[0][recipientName]"]').fill('Державний університет «Приклад»');
   await f.locator('input[name="paymentAccounts[0][iban]"]').fill('UA223052990000026001234567890');
@@ -163,11 +177,15 @@ async function openEdition(page) {
   await f.locator('input[name="paymentAccounts[0][legalId]"]').fill('40123454');
   await f.locator('input[name="paymentAccounts[0][purposeTemplate]"]').fill('Оргвнесок за участь у {editionTitle}, рахунок {invoiceNumber}, {payerName}');
   await f.locator('input[name="paymentAccounts[0][isActive]"]').check();
+  await tab('Інше: подання, перенесення профілю');
   await f.locator('input[name=allowRegularSubmissions]').check();
+  await tab('Заклад');
   await scrollTo(m, f.locator('select[name=jurisdiction]'), 230);
   await shot(m, 'm01-profile-institution');
+  await tab('Підписанти');
   await f.locator('input[name="signers[0][fullName][uk]"]').evaluate((e) => e.scrollIntoView({ block: 'center' }));
   await shot(m, 'm02-profile-signers');
+  await tab('Платіжні реквізити');
   await f.locator('input[name="paymentAccounts[0][iban]"]').evaluate((e) => e.scrollIntoView({ block: 'center' }));
   await shot(m, 'm03-profile-accounts');
   await f.getByRole('button', { name: 'OK' }).click();
@@ -276,19 +294,17 @@ async function openEdition(page) {
   await pause(m, 1500);
 
   // ---- 17. Public part ----
-  await m.goto(`${J}/manageConference`);
-  await pause(m, 1500);
-  const pub = m.getByText('Публічна частина', { exact: true }).first();
-  if (await pub.count()) {
-    await pub.click();
-    await pause(m, 2000);
-    await shot(m, 'm34-public-part', { full: true });
-    const add = m.getByRole('button', { name: /Додати пункт/ });
-    if (await add.count()) {
-      await add.first().click();
-      await pause(m, 1500);
-    }
+  await settings(m);
+  await m.getByRole('heading', { name: 'Публічна частина' }).evaluate((e) => e.scrollIntoView({ block: 'center' }));
+  await shot(m, 'm34-public-part');
+  const add = m.getByRole('button', { name: /Додати пункт/ });
+  if (await add.count()) {
+    await add.first().click();
+    await pause(m, 1500);
   }
+  await settings(m);
+  await openSetting(m, 'Оплата карткою й шаблони рахунків');
+  await shot(m, 'm36-journal-payment', { full: true });
 
   // ---- Participants register their accounts ----
   const anon = await browser.newContext({ viewport: { width: W, height: H } });
@@ -525,10 +541,8 @@ async function openEdition(page) {
   await m.getByLabel('Тема').first().fill('Програма конференції опублікована').catch(() => {});
   await m.getByLabel('Текст листа').first().fill('Шановні учасники! Програму конференції опубліковано на сторінці заходу.').catch(() => {});
   await shot(m, 'm28-mailing', { full: true });
-  await m.goto(`${J}/manageConference`);
-  await pause(m, 1500);
-  await m.getByText('Нагадування', { exact: true }).first().click();
-  await pause(m, 2000);
+  await settings(m);
+  await openSetting(m, 'Нагадування');
   await shot(m, 'm31-reminders', { full: true });
 
   // ---- Program ----
@@ -586,10 +600,8 @@ async function openEdition(page) {
   await shot(m, 'm27-attendance-import');
 
   // ---- Certificates, abstract book, summary, export ----
-  await m.goto(`${J}/manageConference`);
-  await pause(m, 1500);
-  await m.getByText('Шаблони сертифікатів', { exact: true }).first().click();
-  await pause(m, 2000);
+  await settings(m);
+  await openSetting(m, 'Шаблони сертифікатів');
   await shot(m, 'm32-cert-templates');
   await openEdition(m);
   await section(m, 'Сертифікати');

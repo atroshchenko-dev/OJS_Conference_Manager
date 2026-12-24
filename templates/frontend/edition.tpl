@@ -18,7 +18,7 @@
 
 	<dl class="cmEdition__facts">
 		<dt>{translate key="plugins.generic.conferenceManager.public.when"}</dt>
-		<dd>{$edition.dates.startsAt|escape}{if $edition.dates.endsAt} – {$edition.dates.endsAt|escape}{/if}
+		<dd>{$edition.dates.when|escape}
 			<span class="cmEdition__tz">({$edition.timezone|escape})</span></dd>
 		{if $edition.venue}
 			<dt>{translate key="plugins.generic.conferenceManager.public.where"}</dt>

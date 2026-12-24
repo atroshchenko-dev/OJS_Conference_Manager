@@ -13,7 +13,7 @@ Open the **Conferences** item in the journal's side menu. Click **Open** in the 
 - **Summary:** the numbers of the event;
 - **Mailings** and **Certificates**.
 
-At the top of the page you can view **Reminders** (the journal manager changes them).
+On the **Settings** tab you can view **Reminders** (the journal manager changes them).
 
 What a registration manager does not do: create or edit editions, change fees, payment rules, invoice or certificate templates, record decisions on submissions, see the audit log or the "Personal data" page, or run the export for "Vector". Ask the journal manager for these.
 

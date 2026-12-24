@@ -70,13 +70,11 @@
 			/** .../conference */
 			apiUrl: { type: String, required: true },
 			editionId: { type: Number, required: true },
-			editionName: { type: String, default: '' },
 			/** page URL with __id__ */
 			pdfUrl: { type: String, default: '' },
 			csrfToken: { type: String, required: true },
 			i18n: { type: Object, required: true },
 		},
-		emits: ['back'],
 		data: function () {
 			return {
 				isLoading: true, items: [], issuedList: [], threshold: 30, chosen: [], busy: false, show: 'all', q: '', page: 1, perPage: 50,
@@ -239,8 +237,7 @@
 		template: '\
 <div class="cmEditions cmCertificates">\
 	<div class="cmEditions__toolbar">\
-		<h2 class="cmFees__title">{{ t(\'certificate.title\') }}: {{ editionName }}</h2>\
-		<pkp-button @click="$emit(\'back\')">{{ t(\'back\') }}</pkp-button>\
+		<h2 class="cmFees__title">{{ t(\'certificate.title\') }}</h2>\
 	</div>\
 	<div v-if="isLoading" class="cmEditions__loading"><spinner></spinner> {{ t(\'loading\') }}</div>\
 	<template v-else>\

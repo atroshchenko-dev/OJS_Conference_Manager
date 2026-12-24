@@ -57,7 +57,7 @@ To add the page to the site menu, create an ordinary OJS navigation menu item wi
 
 ## The "Conferences: site overview" page
 
-The address is `/index/conferenceSite`. The site administrator sees the link **Site overview (administrator)** on the **Conferences** page of any journal, in the **For the whole journal** row. Only the site administrator sees the page, and it works once the plugin is enabled at site level.
+The address is `/index/conferenceSite`. The site administrator sees the link **Site overview (administrator)** on the **Settings** tab of the **Conferences** page of any journal. Only the site administrator sees the page, and it works once the plugin is enabled at site level.
 
 What it shows:
 
@@ -158,7 +158,7 @@ The plugin is built for installations where several institutions share one OJS s
 - **Quick setup of a new institution.** A manager can download the institution profile as JSON in one journal and import it in another. For typical event setups there are presets, see the [presets guide](presets.md). Put your own presets in `{files_dir}/conferenceManager/presets/` on the server, without changing the package.
 - **Shared queue.** Letters of all journals go through one OJS queue, but the hourly limit is shared equally between journals.
 - **"Upcoming events"** shows events of all journals with the **Journal / institution** filter.
-- **The conference-site mode** is turned on per journal (the "Public part" button on the "Conferences" page, see the [manager's guide](manager.md)). It changes OJS texts ("About the Conference", "Current Proceedings", "Proceedings Archive") only in the journals where it is on. Other journals and site-level pages keep the usual OJS texts.
+- **The conference-site mode** is turned on per journal (the "Public part" block on the "Settings" tab of the "Conferences" page, see the [manager's guide](manager.md)). It changes OJS texts ("About the Conference", "Current Proceedings", "Proceedings Archive") only in the journals where it is on. Other journals and site-level pages keep the usual OJS texts.
 
 ## Other things to know
 

@@ -22,7 +22,7 @@
 							<span>{$item.formatLabel|escape}</span>
 							{if $item.submissionsOpen}<span class="cmUpcoming__open">{translate key="plugins.generic.conferenceManager.public.submissionsOpen"}</span>{/if}
 						</p>
-						<p>{$item.dates.startsAt|escape}{if $item.dates.endsAt && $item.dates.endsAt != $item.dates.startsAt} – {$item.dates.endsAt|escape}{/if}{if $item.venue} · {$item.venue|escape}{/if}</p>
+						<p>{$item.dates.days|escape}{if $item.venue} · {$item.venue|escape}{/if}</p>
 						{if $item.proceedingsUrl}<p><a href="{$item.proceedingsUrl|escape}">{translate key="plugins.generic.conferenceManager.editionsPage.proceedings"}</a></p>{/if}
 					</li>
 				{/foreach}

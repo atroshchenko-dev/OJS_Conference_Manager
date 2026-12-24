@@ -50,7 +50,7 @@
 						<span>{$item.formatLabel|escape}</span>
 						{if $item.submissionsOpen}<span class="cmUpcoming__open">{translate key="plugins.generic.conferenceManager.public.submissionsOpen"}</span>{/if}
 					</p>
-					<p>{$item.dates.startsAt|escape}{if $item.venue} · {$item.venue|escape}{/if}</p>
+					<p>{$item.dates.days|escape}{if $item.venue} · {$item.venue|escape}{/if}</p>
 				</li>
 			{/foreach}
 		</ul>

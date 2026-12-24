@@ -2,7 +2,8 @@
  * Payments of an edition (PAY-01…08, FEE-04…07), opened from the editions
  * page. Vue components registered with the OJS 3.5 registry:
  *
- *   ConferencePaymentSettings  rules "category → payment mode", invoice templates
+ *   ConferencePaymentSettings  rules "category → payment mode" of an edition
+ *   ConferenceJournalPayment   card payment and invoice templates of the journal
  *   ConferenceInvoicesList     invoices with payment, waiver and cancellation
  *   ConferenceProofQueue       receipts to review: view, accept, reject (FEE-10)
  *   ConferencePaymentJournal   the payment journal of the edition (FEE-13)
@@ -73,14 +74,12 @@
 		mixins: [common],
 		props: {
 			apiUrl: { type: String, required: true },
-			templatesUrl: { type: String, required: true },
-			editionName: { type: String, default: '' },
 			csrfToken: { type: String, required: true },
 			locales: { type: Array, required: true },
 			primaryLocale: { type: String, required: true },
 			i18n: { type: Object, required: true },
 		},
-		emits: ['back'],
+		emits: ['settings'],
 		data: function () {
 			return {
 				isLoading: true,
@@ -88,24 +87,9 @@
 				options: { modes: [], accounts: [], categories: [] },
 				rule: null,
 				errors: {},
-				templates: [],
-				personalTaxId: false,
-				template: null,
-				templateErrors: {},
-				/** PAY-09: card payment through the journal's payment gateway */
-				gateway: null,
-				gatewayForm: { gateway: '', sandbox: false, values: {} },
-				gatewayErrors: {},
 			};
 		},
 		computed: {
-			gatewayUrl: function () {
-				return this.templatesUrl.replace(/invoice-templates$/, 'payment-gateway');
-			},
-			gatewayChosen: function () {
-				var self = this;
-				return ((self.gateway && self.gateway.gateways) || []).filter(function (g) { return g.id === self.gatewayForm.gateway; })[0] || null;
-			},
 			ruleMode: function () {
 				var self = this;
 				return (self.options.modes || []).filter(function (m) { return self.rule && m.value === self.rule.mode; })[0] || {};
@@ -125,45 +109,6 @@
 					}
 					self.rules = r.data.rules || [];
 					self.options = r.data.options || self.options;
-				});
-				self.api('GET', self.templatesUrl).then(function (r) {
-					if (r.ok) {
-						self.templates = r.data.templates || [];
-						self.personalTaxId = !!r.data.personalTaxId;
-					}
-				});
-				self.api('GET', self.gatewayUrl).then(function (r) {
-					if (r.ok) {
-						self.setGateway(r.data);
-					}
-				});
-			},
-			setGateway: function (data) {
-				this.gateway = data;
-				this.gatewayForm = { gateway: data.gateway || '', sandbox: !!data.sandbox, values: Object.assign({}, data.values || {}) };
-				this.gatewayErrors = {};
-			},
-			saveGateway: function () {
-				var self = this;
-				self.api('PUT', self.gatewayUrl, self.gatewayForm).then(function (r) {
-					if (r.ok) {
-						self.setGateway(r.data);
-						notify(self.t('fee.saved'));
-					} else {
-						self.gatewayErrors = (r.data && r.data.errors) || r.data || {};
-						notify(firstError(r.data), 'warning');
-					}
-				});
-			},
-			gatewayError: function (name) {
-				var e = this.gatewayErrors['values.' + name];
-				return e ? [].concat(e).join(' ') : '';
-			},
-			/** JUR-05: off by default; only when the accounting needs it. */
-			savePersonalTaxId: function () {
-				var self = this;
-				self.api('PUT', self.templatesUrl.replace(/invoice-templates$/, 'invoice-settings'), { personalTaxId: self.personalTaxId }).then(function (r) {
-					r.ok ? (self.personalTaxId = !!r.data.personalTaxId, notify(self.t('fee.saved'))) : notify(firstError(r.data), 'warning');
 				});
 			},
 			categoryName: function (id) {
@@ -220,22 +165,6 @@
 					r.ok ? self.load() : notify(firstError(r.data), 'warning');
 				});
 			},
-			editTemplate: function (tpl) {
-				this.templateErrors = {};
-				this.template = { kind: tpl.kind, html: tpl.custom || tpl.builtIn, variables: tpl.variables };
-			},
-			saveTemplate: function (reset) {
-				var self = this;
-				self.api('PUT', self.templatesUrl + '/' + self.template.kind, { html: reset ? '' : self.template.html }).then(function (r) {
-					if (r.ok) {
-						self.template = null;
-						notify(self.t('fee.saved'));
-						self.load();
-					} else {
-						self.templateErrors = r.data || {};
-					}
-				});
-			},
 			err: function (field) {
 				return (this.errors[field] || []).join(' ');
 			},
@@ -243,8 +172,7 @@
 		template: '\
 <div class="cmEditions cmFees">\
 	<div class="cmEditions__toolbar">\
-		<h2 class="cmFees__title">{{ t(\'payment.title\') }}: {{ editionName }}</h2>\
-		<pkp-button @click="$emit(\'back\')">{{ t(\'back\') }}</pkp-button>\
+		<h2 class="cmFees__title">{{ t(\'payment.title\') }}</h2>\
 	</div>\
 	<div v-if="isLoading" class="cmEditions__loading"><spinner></spinner> {{ t(\'loading\') }}</div>\
 	<template v-else>\
@@ -280,6 +208,111 @@
 			<div class="cmEditions__buttons"><pkp-button :is-primary="true" @click="saveRule">{{ t(\'save\') }}</pkp-button><pkp-button @click="rule = null">{{ t(\'cancel\') }}</pkp-button></div>\
 		</form>\
 	</section>\
+	<p class="cmEditions__note">{{ t(\'payment.journalWide\') }} <button type="button" class="cmEditions__link" @click="$emit(\'settings\')">{{ t(\'settings.payment\') }}</button></p>\
+	</template>\
+</div>',
+	});
+
+	/** PAY-09, FEE-05, JUR-05: what is set once for all events of the journal. */
+	pkp.registry.registerComponent('ConferenceJournalPayment', {
+		name: 'ConferenceJournalPayment',
+		mixins: [common],
+		props: {
+			templatesUrl: { type: String, required: true },
+			csrfToken: { type: String, required: true },
+			i18n: { type: Object, required: true },
+		},
+		emits: ['back'],
+		data: function () {
+			return {
+				templates: [],
+				personalTaxId: false,
+				template: null,
+				templateErrors: {},
+				/** PAY-09: card payment through the journal's payment gateway */
+				gateway: null,
+				gatewayForm: { gateway: '', sandbox: false, values: {} },
+				gatewayErrors: {},
+			};
+		},
+		computed: {
+			gatewayUrl: function () {
+				return this.templatesUrl.replace(/invoice-templates$/, 'payment-gateway');
+			},
+			gatewayChosen: function () {
+				var self = this;
+				return ((self.gateway && self.gateway.gateways) || []).filter(function (g) { return g.id === self.gatewayForm.gateway; })[0] || null;
+			},
+		},
+		mounted: function () {
+			this.load();
+		},
+		methods: {
+			load: function () {
+				var self = this;
+				self.api('GET', self.templatesUrl).then(function (r) {
+					if (r.ok) {
+						self.templates = r.data.templates || [];
+						self.personalTaxId = !!r.data.personalTaxId;
+					}
+				});
+				self.api('GET', self.gatewayUrl).then(function (r) {
+					if (r.ok) {
+						self.setGateway(r.data);
+					}
+				});
+			},
+			setGateway: function (data) {
+				this.gateway = data;
+				this.gatewayForm = { gateway: data.gateway || '', sandbox: !!data.sandbox, values: Object.assign({}, data.values || {}) };
+				this.gatewayErrors = {};
+			},
+			saveGateway: function () {
+				var self = this;
+				self.api('PUT', self.gatewayUrl, self.gatewayForm).then(function (r) {
+					if (r.ok) {
+						self.setGateway(r.data);
+						notify(self.t('fee.saved'));
+					} else {
+						self.gatewayErrors = (r.data && r.data.errors) || r.data || {};
+						notify(firstError(r.data), 'warning');
+					}
+				});
+			},
+			gatewayError: function (name) {
+				var e = this.gatewayErrors['values.' + name];
+				return e ? [].concat(e).join(' ') : '';
+			},
+			/** JUR-05: off by default; only when the accounting needs it. */
+			savePersonalTaxId: function () {
+				var self = this;
+				self.api('PUT', self.templatesUrl.replace(/invoice-templates$/, 'invoice-settings'), { personalTaxId: self.personalTaxId }).then(function (r) {
+					r.ok ? (self.personalTaxId = !!r.data.personalTaxId, notify(self.t('fee.saved'))) : notify(firstError(r.data), 'warning');
+				});
+			},
+			editTemplate: function (tpl) {
+				this.templateErrors = {};
+				this.template = { kind: tpl.kind, html: tpl.custom || tpl.builtIn, variables: tpl.variables };
+			},
+			saveTemplate: function (reset) {
+				var self = this;
+				self.api('PUT', self.templatesUrl + '/' + self.template.kind, { html: reset ? '' : self.template.html }).then(function (r) {
+					if (r.ok) {
+						self.template = null;
+						notify(self.t('fee.saved'));
+						self.load();
+					} else {
+						self.templateErrors = r.data || {};
+					}
+				});
+			},
+		},
+		template: '\
+<div class="cmEditions cmFees">\
+	<div class="cmEditions__toolbar">\
+		<h2 class="cmFees__title">{{ t(\'settings.payment\') }}</h2>\
+		<pkp-button @click="$emit(\'back\')">{{ t(\'back\') }}</pkp-button>\
+	</div>\
 	<section class="cmEditions__form cmFees__block" v-if="gateway">\
 		<h3>{{ t(\'gateway.title\') }}</h3>\
 		<p class="cmEditions__note">{{ t(\'gateway.help\') }}</p>\
@@ -316,7 +349,6 @@
 			<div class="cmEditions__buttons"><pkp-button :is-primary="true" @click="saveTemplate(false)">{{ t(\'save\') }}</pkp-button><pkp-button :is-warnable="true" @click="saveTemplate(true)">{{ t(\'invoiceTemplate.reset\') }}</pkp-button><pkp-button @click="template = null">{{ t(\'cancel\') }}</pkp-button></div>\
 		</form>\
 	</section>\
-	</template>\
 </div>',
 	});
 
@@ -327,11 +359,9 @@
 			apiUrl: { type: String, required: true },
 			invoiceApiUrl: { type: String, required: true },
 			pdfUrl: { type: String, required: true },
-			editionName: { type: String, default: '' },
 			csrfToken: { type: String, required: true },
 			i18n: { type: Object, required: true },
 		},
-		emits: ['back'],
 		data: function () {
 			return {
 				isLoading: true,
@@ -466,8 +496,8 @@
 		template: '\
 <div class="cmEditions cmInvoices">\
 	<div class="cmEditions__toolbar">\
-		<h2 class="cmFees__title">{{ t(\'invoice.title\') }}: {{ editionName }}</h2>\
-		<span><pkp-button :is-active="showExport" @click="showExport = !showExport">{{ t(\'export.title\') }}</pkp-button> <pkp-button :is-active="showJournal" @click="showJournal = !showJournal">{{ t(\'journal.title\') }}</pkp-button> <pkp-button @click="$emit(\'back\')">{{ t(\'back\') }}</pkp-button></span>\
+		<h2 class="cmFees__title">{{ t(\'invoice.title\') }}</h2>\
+		<span><pkp-button :is-active="showExport" @click="showExport = !showExport">{{ t(\'export.title\') }}</pkp-button> <pkp-button :is-active="showJournal" @click="showJournal = !showJournal">{{ t(\'journal.title\') }}</pkp-button></span>\
 	</div>\
 	<conference-accounting-export v-if="showExport" :api-url="apiUrl" :csrf-token="csrfToken" :i18n="i18n"></conference-accounting-export>\
 	<conference-payment-journal v-if="showJournal" :api-url="journalUrl" :csrf-token="csrfToken" :i18n="i18n"></conference-payment-journal>\
@@ -515,11 +545,9 @@
 			apiUrl: { type: String, required: true },
 			editionId: { type: Number, required: true },
 			fileUrl: { type: String, required: true },
-			editionName: { type: String, default: '' },
 			csrfToken: { type: String, required: true },
 			i18n: { type: Object, required: true },
 		},
-		emits: ['back'],
 		data: function () {
 			return { isLoading: true, items: [], itemsMax: 0, status: 'pending', page: 1, perPage: 30, busy: 0 };
 		},
@@ -588,8 +616,7 @@
 		template: '\
 <div class="cmEditions cmInvoices cmProofs">\
 	<div class="cmEditions__toolbar">\
-		<h2 class="cmFees__title">{{ t(\'proof.title\') }}: {{ editionName }}</h2>\
-		<pkp-button @click="$emit(\'back\')">{{ t(\'back\') }}</pkp-button>\
+		<h2 class="cmFees__title">{{ t(\'proof.title\') }}</h2>\
 	</div>\
 	<div class="cmProofs__tabs" role="group">\
 		<pkp-button :is-active="status === \'pending\'" @click="show(\'pending\')">{{ t(\'proof.tab.pending\') }}</pkp-button>\

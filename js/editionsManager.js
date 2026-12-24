@@ -43,6 +43,8 @@
 			canEditEditions: { type: Boolean, default: true },
 			/** the site overview, given only to the site administrator */
 			siteOverviewUrl: { type: String, default: '' },
+			/** INS-01: the form of the institution profile, opened in the side panel of OJS */
+			institutionUrl: { type: String, default: '' },
 			/** editions given by the page when the editions API is not open to the user */
 			initialItems: { type: Array, default: null },
 			participantOptions: { type: Object, default: function () { return { roles: [], statuses: [], confirmations: [] }; } },
@@ -53,7 +55,6 @@
 			return {
 				view: 'list',
 				siteMode: null,
-				siteModeOpen: false,
 				items: [],
 				itemsMax: 0,
 				statusFilter: '',
@@ -92,12 +93,48 @@
 				var allowed = (this.form.allowedStatuses || []).concat([this.form.originalStatus]);
 				return this.options.statuses.filter(function (s) { return allowed.indexOf(s.value) !== -1; });
 			},
+			/** Lists and settings of the journal; inside an edition its own sections are shown instead. */
+			isJournalLevel: function () {
+				return this.selected === null && this.view !== 'setup' && this.view !== 'form';
+			},
+			/** Journal-wide screens go back to the settings, not to the list of events. */
+			settingsI18n: function () {
+				return Object.assign({}, this.i18n, { back: this.i18n['settings.back'] });
+			},
+			/** Everything set once for the journal, in one place, grouped by purpose. */
+			settingsGroups: function () {
+				var self = this, edit = self.canEditEditions;
+				var item = function (key, action, visible) {
+					return { key: key, title: self.t('settings.' + key), help: self.t('settings.' + key + '.help'), action: action, visible: visible };
+				};
+				return [
+					{ key: 'organizer', items: [
+						item('institution', self.openInstitution, edit && self.institutionUrl !== ''),
+						item('payment', self.openJournalPayment, edit),
+					] },
+					{ key: 'letters', items: [
+						item('certificates', self.openCertificateTemplates, edit),
+						item('reminders', self.openReminders, true),
+					] },
+					{ key: 'data', items: [
+						item('privacy', self.openPrivacy, edit),
+						item('audit', self.openAudit, edit),
+						item('legacy', self.openLegacy, edit),
+					] },
+				].map(function (g) {
+					return { key: g.key, label: self.t('settings.group.' + g.key), items: g.items.filter(function (i) { return i.visible; }) };
+				}).filter(function (g) { return g.items.length; });
+			},
 			errorCount: function () {
 				return Object.keys(this.errors).length;
 			},
 		},
 		mounted: function () {
 			this.load();
+			if (window.location.hash === '#settings') {
+				this.autoSetup = false;
+				this.openSettings();
+			}
 		},
 		watch: {
 			// WCAG 2.4.3: the button that opened a view is gone, so the
@@ -146,69 +183,17 @@
 					pkp.eventBus.$emit('notify', message, type || 'success');
 				}
 			},
-			openFees: function (edition) {
-				this.selected = edition;
-				this.view = 'fees';
-			},
-			openParticipants: function (edition) {
-				this.selected = edition;
-				this.view = 'participants';
-			},
-			openPayments: function (edition) {
-				this.selected = edition;
-				this.view = 'payments';
-			},
-			openInvoices: function (edition) {
-				this.selected = edition;
-				this.view = 'invoices';
-			},
-			openProgram: function (edition) {
-				this.selected = edition;
-				this.view = 'program';
-			},
-			openDecisions: function (edition) {
-				this.selected = edition;
-				this.view = 'decisions';
-			},
 			openDashboard: function (edition) {
 				this.selected = edition;
 				this.view = 'dashboard';
-			},
-			openCampaigns: function (edition) {
-				this.selected = edition;
-				this.view = 'campaigns';
 			},
 			openReminders: function () {
 				this.selected = null;
 				this.view = 'reminders';
 			},
-			openCertificates: function (edition) {
-				this.selected = edition;
-				this.view = 'certificates';
-			},
 			openCertificateTemplates: function () {
 				this.selected = null;
 				this.view = 'certificateTemplates';
-			},
-			openReview: function (edition) {
-				this.selected = edition;
-				this.view = 'review';
-			},
-			openPartners: function (edition) {
-				this.selected = edition;
-				this.view = 'partners';
-			},
-			openPromos: function (edition) {
-				this.selected = edition;
-				this.view = 'promos';
-			},
-			openBids: function (edition) {
-				this.selected = edition;
-				this.view = 'bids';
-			},
-			openBook: function (edition) {
-				this.selected = edition;
-				this.view = 'book';
 			},
 			openLegacy: function () {
 				this.selected = null;
@@ -218,14 +203,26 @@
 			siteModeUrl: function () {
 				return this.apiUrl.replace(/\/editions$/, '') + '/siteMode';
 			},
-			toggleSiteMode: function () {
+			openSettings: function () {
 				var self = this;
-				self.siteModeOpen = !self.siteModeOpen;
-				if (self.siteModeOpen) {
+				self.selected = null;
+				self.view = 'settings';
+				if (self.canEditEditions && !self.siteMode) {
 					self.request('GET', self.siteModeUrl()).then(function (r) {
 						self.siteMode = r.ok ? r.data : null;
 					});
 				}
+			},
+			openJournalPayment: function () {
+				this.selected = null;
+				this.view = 'journalPayment';
+			},
+			openInstitution: function () {
+				pkp.eventBus.$emit('open-modal-vue', {
+					component: 'LegacyAjax',
+					modalId: 'conferenceInstitutionProfile',
+					options: { title: this.t('settings.institution'), url: this.institutionUrl },
+				});
 			},
 			saveSiteMode: function (input) {
 				var self = this;
@@ -245,10 +242,6 @@
 			openAudit: function () {
 				this.selected = null;
 				this.view = 'audit';
-			},
-			openProofs: function (edition) {
-				this.selected = edition;
-				this.view = 'proofs';
 			},
 			openSetup: function () {
 				this.selected = null;
@@ -543,6 +536,10 @@
 		},
 		template: '\
 <div class="cmEditions">\
+	<nav v-if="isJournalLevel" class="cmTabs" :aria-label="t(\'title\')">\
+		<button type="button" class="cmTabs__tab" :class="{ \'cmTabs__tab--active\': view === \'list\' }" :aria-current="view === \'list\' ? \'page\' : null" @click="backToList">{{ t(\'nav.events\') }}</button>\
+		<button type="button" class="cmTabs__tab" :class="{ \'cmTabs__tab--active\': view !== \'list\' }" :aria-current="view === \'settings\' ? \'page\' : null" @click="openSettings">{{ t(\'settings.title\') }}</button>\
+	</nav>\
 	<div v-if="view === \'list\'">\
 		<div class="cmEditions__toolbar">\
 			<label class="cmEditions__filter">{{ t(\'filterStatus\') }}\
@@ -555,23 +552,6 @@
 				<pkp-button v-if="canEditEditions" @click="openSetup">{{ t(\'setup.open\') }}</pkp-button>\
 				<pkp-button v-if="canEditEditions" :is-primary="true" @click="create">{{ t(\'new\') }}</pkp-button>\
 			</span>\
-		</div>\
-		<div class="cmEditions__journalTools" role="group" :aria-label="t(\'nav.journal\')">\
-			<span class="cmEditions__groupLabel">{{ t(\'nav.journal\') }}:</span>\
-			<button type="button" class="cmEditions__link" @click="openReminders">{{ t(\'reminders\') }}</button>\
-			<button type="button" class="cmEditions__link" v-if="canEditEditions" @click="openCertificateTemplates">{{ t(\'certificateTemplates\') }}</button>\
-			<button type="button" class="cmEditions__link" v-if="canEditEditions" @click="openAudit">{{ t(\'audit\') }}</button>\
-			<button type="button" class="cmEditions__link" v-if="canEditEditions" @click="openPrivacy">{{ t(\'privacy.title\') }}</button>\
-			<button type="button" class="cmEditions__link" v-if="canEditEditions" @click="openLegacy">{{ t(\'legacy.title\') }}</button>\
-			<button type="button" class="cmEditions__link" v-if="canEditEditions" :aria-expanded="siteModeOpen ? \'true\' : \'false\'" @click="toggleSiteMode">{{ t(\'siteMode.title\') }}</button>\
-			<a v-if="siteOverviewUrl" class="cmEditions__link" :href="siteOverviewUrl">{{ t(\'siteOverview\') }}</a>\
-		</div>\
-		<div v-if="siteModeOpen && siteMode" class="cmEditions__siteMode">\
-			<label><input type="checkbox" :checked="siteMode.conferenceSite" @change="saveSiteMode({ conferenceSite: $event.target.checked })"> {{ t(\'siteMode.conferenceSite\') }}</label>\
-			<p class="cmEditions__note">{{ t(\'siteMode.description\') }}</p>\
-			<p v-if="siteMode.menuItem">{{ t(\'siteMode.menuItemPresent\') }}</p>\
-			<p v-else><pkp-button @click="saveSiteMode({ menuItem: true })">{{ t(\'siteMode.addMenuItem\') }}</pkp-button></p>\
-			<p><a :href="publicUrl.replace(\'/__path__\', \'\')" target="_blank" rel="noopener">{{ t(\'siteMode.openPage\') }}</a></p>\
 		</div>\
 		<div v-if="isLoading" class="cmEditions__loading"><spinner></spinner> {{ t(\'loading\') }}</div>\
 		<p v-else-if="!items.length" class="cmEditions__empty">{{ t(\'empty\') }}</p>\
@@ -586,17 +566,40 @@
 					<td class="cmEditions__dates">{{ dateRange(e) }}</td>\
 					<td>{{ statusLabels[e.status] }}<div class="cmEditions__window" :class="{ \'cmEditions__window--open\': e.submissionsOpen }" v-if="windowNote(e)">{{ e.submissionsOpen ? t(\'submissionsOpen\') : t(\'submissionsClosed\') }}</div></td>\
 					<td class="cmEditions__actions">\
-						<pkp-button :is-primary="true" @click="openDashboard(e)">{{ t(\'open\') }}</pkp-button>\
-						<a class="pkpButton" :href="publicLink(e)" target="_blank" rel="noopener">{{ t(\'publicPage\') }}</a>\
-						<pkp-button v-if="canEditEditions" @click="copy(e)">{{ t(\'copy\') }}</pkp-button>\
-						<pkp-button v-if="canEditEditions" :is-warnable="true" @click="remove(e)">{{ t(\'delete\') }}</pkp-button>\
+						<pkp-button @click="openDashboard(e)">{{ t(\'open\') }}</pkp-button>\
+						<a class="cmEditions__link" :href="publicLink(e)" target="_blank" rel="noopener">{{ t(\'publicPage\') }}</a>\
+						<button type="button" class="cmEditions__link" v-if="canEditEditions" @click="copy(e)">{{ t(\'copy\') }}</button>\
+						<button type="button" class="cmEditions__link cmEditions__link--danger" v-if="canEditEditions" @click="remove(e)">{{ t(\'delete\') }}</button>\
 					</td>\
 				</tr>\
 			</tbody>\
 		</table>\
 	</div>\
+	<div v-if="view === \'settings\'" class="cmSettings">\
+		<h2 class="cmSettings__title">{{ t(\'settings.heading\') }}</h2>\
+		<p class="cmEditions__note">{{ t(\'settings.intro\') }}</p>\
+		<section v-for="g in settingsGroups" :key="g.key" class="cmSettings__group">\
+			<h3 class="cmSettings__label">{{ g.label }}</h3>\
+			<ul class="cmSettings__list">\
+				<li v-for="i in g.items" :key="i.key" class="cmSettings__item">\
+					<div><strong>{{ i.title }}</strong><p>{{ i.help }}</p></div>\
+					<pkp-button :aria-label="t(\'settings.open\') + \': \' + i.title" @click="i.action">{{ t(\'settings.open\') }}</pkp-button>\
+				</li>\
+			</ul>\
+		</section>\
+		<section v-if="siteMode" class="cmSettings__group">\
+			<h3 class="cmSettings__label">{{ t(\'siteMode.title\') }}</h3>\
+			<div class="cmSettings__list cmSettings__site">\
+				<label class="cmEditions__check"><input type="checkbox" :checked="siteMode.conferenceSite" @change="saveSiteMode({ conferenceSite: $event.target.checked })"> <strong>{{ t(\'siteMode.conferenceSite\') }}</strong></label>\
+				<p>{{ t(\'siteMode.description\') }}</p>\
+				<p v-if="siteMode.menuItem">{{ t(\'siteMode.menuItemPresent\') }} <a :href="publicUrl.replace(\'/__path__\', \'\')" target="_blank" rel="noopener">{{ t(\'siteMode.openPage\') }}</a></p>\
+				<p v-else><pkp-button @click="saveSiteMode({ menuItem: true })">{{ t(\'siteMode.addMenuItem\') }}</pkp-button> <a :href="publicUrl.replace(\'/__path__\', \'\')" target="_blank" rel="noopener">{{ t(\'siteMode.openPage\') }}</a></p>\
+			</div>\
+		</section>\
+		<p v-if="siteOverviewUrl"><a :href="siteOverviewUrl">{{ t(\'siteOverview\') }}</a></p>\
+	</div>\
 	<nav v-if="view !== \'list\' && selected" class="cmEditions__sections" :aria-label="t(\'nav.sections\')">\
-		<div class="cmEditions__sectionsTitle"><strong>{{ localized(selected.name) }}</strong> <a :href="publicLink(selected)" target="_blank" rel="noopener">{{ t(\'publicPage\') }}</a></div>\
+		<div class="cmEditions__sectionsTitle"><button type="button" class="cmEditions__link cmEditions__back" @click="backToList">{{ t(\'back\') }}</button><strong>{{ localized(selected.name) }}</strong> <a :href="publicLink(selected)" target="_blank" rel="noopener">{{ t(\'publicPage\') }}</a></div>\
 		<div class="cmEditions__sectionsGroups">\
 			<div v-for="g in sections(selected)" :key="g.label" class="cmEditions__sectionsGroup">\
 				<span class="cmEditions__groupLabel">{{ g.label }}</span>\
@@ -604,27 +607,28 @@
 			</div>\
 		</div>\
 	</nav>\
-	<conference-fees-editor v-if="view === \'fees\'" :api-url="apiUrl + \'/\' + selected.id + \'/fees\'" :edition-name="localized(selected.name)" :csrf-token="csrfToken" :locales="locales" :primary-locale="primaryLocale" :ui-locale="uiLocale" :i18n="i18n" @back="backToList"></conference-fees-editor>\
-	<conference-participants-register v-else-if="view === \'participants\'" :api-url="apiUrl + \'/\' + selected.id + \'/participants\'" :cancel-url="apiUrl.replace(/editions$/, \'participations\')" :edition-name="localized(selected.name)" :csrf-token="csrfToken" :primary-locale="primaryLocale" :ui-locale="uiLocale" :options="participantOptions" :edition-url="apiUrl + \'/\' + selected.id" :threshold="attendanceThreshold" :i18n="i18n" @back="backToList"></conference-participants-register>\
-	<conference-payment-settings v-else-if="view === \'payments\'" :api-url="apiUrl + \'/\' + selected.id + \'/payment-rules\'" :templates-url="apiUrl.replace(/editions$/, \'invoice-templates\')" :edition-name="localized(selected.name)" :csrf-token="csrfToken" :locales="locales" :primary-locale="primaryLocale" :i18n="i18n" @back="backToList"></conference-payment-settings>\
-	<conference-proof-queue v-else-if="view === \'proofs\'" :api-url="apiUrl.replace(/editions$/, \'proofs\')" :edition-id="selected.id" :file-url="proofFileUrl" :edition-name="localized(selected.name)" :csrf-token="csrfToken" :i18n="i18n" @back="backToList"></conference-proof-queue>\
-	<conference-bulk-decisions v-else-if="view === \'decisions\'" :api-url="apiUrl.replace(/.editions$/, \'\')" :edition-id="selected.id" :edition-name="localized(selected.name)" :csrf-token="csrfToken" :presentation-types="options.presentationTypes || []" :i18n="i18n" @back="backToList"></conference-bulk-decisions>\
-	<conference-edition-dashboard v-else-if="view === \'dashboard\'" :api-url="apiUrl.replace(/.editions$/, \'\')" :edition-id="selected.id" :edition-name="localized(selected.name)" :csrf-token="csrfToken" :i18n="i18n" @back="backToList"></conference-edition-dashboard>\
-	<conference-campaigns v-else-if="view === \'campaigns\'" :api-url="apiUrl.replace(/.editions$/, \'\')" :edition-id="selected.id" :edition-name="localized(selected.name)" :csrf-token="csrfToken" :ui-locale="uiLocale" :submission-mode="selected.submissionMode" :options="participantOptions" :i18n="i18n" @back="backToList"></conference-campaigns>\
-	<conference-reminders v-else-if="view === \'reminders\'" :api-url="apiUrl.replace(/.editions$/, \'\')" :csrf-token="csrfToken" :can-edit="canEditEditions" :i18n="i18n" @back="backToList"></conference-reminders>\
-	<conference-certificates v-else-if="view === \'certificates\'" :api-url="apiUrl.replace(/.editions$/, \'\')" :edition-id="selected.id" :edition-name="localized(selected.name)" :pdf-url="certificatePdfUrl" :csrf-token="csrfToken" :i18n="i18n" @back="backToList"></conference-certificates>\
-	<conference-certificate-templates v-else-if="view === \'certificateTemplates\'" :api-url="apiUrl.replace(/.editions$/, \'\')" :csrf-token="csrfToken" :i18n="i18n" @back="backToList"></conference-certificate-templates>\
+	<conference-fees-editor v-if="view === \'fees\'" :api-url="apiUrl + \'/\' + selected.id + \'/fees\'" :csrf-token="csrfToken" :locales="locales" :primary-locale="primaryLocale" :ui-locale="uiLocale" :i18n="i18n"></conference-fees-editor>\
+	<conference-participants-register v-else-if="view === \'participants\'" :api-url="apiUrl + \'/\' + selected.id + \'/participants\'" :cancel-url="apiUrl.replace(/editions$/, \'participations\')" :csrf-token="csrfToken" :primary-locale="primaryLocale" :ui-locale="uiLocale" :options="participantOptions" :edition-url="apiUrl + \'/\' + selected.id" :threshold="attendanceThreshold" :i18n="i18n"></conference-participants-register>\
+	<conference-payment-settings v-else-if="view === \'payments\'" :api-url="apiUrl + \'/\' + selected.id + \'/payment-rules\'" :csrf-token="csrfToken" :locales="locales" :primary-locale="primaryLocale" :i18n="i18n" @settings="openJournalPayment"></conference-payment-settings>\
+	<conference-proof-queue v-else-if="view === \'proofs\'" :api-url="apiUrl.replace(/editions$/, \'proofs\')" :edition-id="selected.id" :file-url="proofFileUrl" :csrf-token="csrfToken" :i18n="i18n"></conference-proof-queue>\
+	<conference-bulk-decisions v-else-if="view === \'decisions\'" :api-url="apiUrl.replace(/.editions$/, \'\')" :edition-id="selected.id" :csrf-token="csrfToken" :presentation-types="options.presentationTypes || []" :i18n="i18n"></conference-bulk-decisions>\
+	<conference-edition-dashboard v-else-if="view === \'dashboard\'" :api-url="apiUrl.replace(/.editions$/, \'\')" :edition-id="selected.id" :csrf-token="csrfToken" :i18n="i18n"></conference-edition-dashboard>\
+	<conference-campaigns v-else-if="view === \'campaigns\'" :api-url="apiUrl.replace(/.editions$/, \'\')" :edition-id="selected.id" :csrf-token="csrfToken" :ui-locale="uiLocale" :submission-mode="selected.submissionMode" :options="participantOptions" :i18n="i18n"></conference-campaigns>\
+	<conference-reminders v-else-if="view === \'reminders\'" :api-url="apiUrl.replace(/.editions$/, \'\')" :csrf-token="csrfToken" :can-edit="canEditEditions" :i18n="settingsI18n" @back="openSettings"></conference-reminders>\
+	<conference-certificates v-else-if="view === \'certificates\'" :api-url="apiUrl.replace(/.editions$/, \'\')" :edition-id="selected.id" :pdf-url="certificatePdfUrl" :csrf-token="csrfToken" :i18n="i18n"></conference-certificates>\
+	<conference-certificate-templates v-else-if="view === \'certificateTemplates\'" :api-url="apiUrl.replace(/.editions$/, \'\')" :csrf-token="csrfToken" :i18n="settingsI18n" @back="openSettings"></conference-certificate-templates>\
 	<conference-setup-wizard v-else-if="view === \'setup\'" :api-url="apiUrl.replace(/.editions$/, \'\')" :csrf-token="csrfToken" :locales="locales" :primary-locale="primaryLocale" :ui-locale="uiLocale" :default-timezone="defaultTimezone" :i18n="i18n" @back="backToList" @created="setupCreated"></conference-setup-wizard>\
-	<conference-program-builder v-else-if="view === \'program\'" :api-url="apiUrl + \'/\' + selected.id" :public-url="publicLink(selected) + \'/program\'" :attendance-url="publicUrl.replace(\'__path__\', \'sessionAttendance\') + \'/\' + selected.id" :edition-name="localized(selected.name)" :csrf-token="csrfToken" :locales="locales" :primary-locale="primaryLocale" :i18n="i18n" @back="backToList"></conference-program-builder>\
-	<conference-review-settings v-else-if="view === \'review\'" :api-url="apiUrl + \'/\' + selected.id" :forms-url="reviewFormsUrl" :edition-name="localized(selected.name)" :csrf-token="csrfToken" :i18n="i18n" @back="backToList"></conference-review-settings>\
-	<conference-partners v-else-if="view === \'partners\'" :api-url="apiUrl + \'/\' + selected.id" :edition-name="localized(selected.name)" :csrf-token="csrfToken" :locales="locales" :primary-locale="primaryLocale" :i18n="i18n" @back="backToList"></conference-partners>\
-	<conference-bidding v-else-if="view === \'bids\'" :api-url="apiUrl + \'/\' + selected.id" :edition-name="localized(selected.name)" :csrf-token="csrfToken" :i18n="i18n" @back="backToList"></conference-bidding>\
-	<conference-promos v-else-if="view === \'promos\'" :api-url="apiUrl + \'/\' + selected.id" :edition-name="localized(selected.name)" :csrf-token="csrfToken" :i18n="i18n" @back="backToList"></conference-promos>\
-	<conference-abstract-book v-else-if="view === \'book\'" :api-url="apiUrl + \'/\' + selected.id" :edition-name="localized(selected.name)" :csrf-token="csrfToken" :i18n="i18n" @back="backToList"></conference-abstract-book>\
-	<conference-legacy-urls v-else-if="view === \'legacy\'" :api-url="apiUrl.replace(/.editions$/, \'\')" :csrf-token="csrfToken" :i18n="i18n" @back="backToList"></conference-legacy-urls>\
-	<conference-personal-data v-else-if="view === \'privacy\'" :api-url="apiUrl.replace(/.editions$/, \'\')" :csrf-token="csrfToken" :i18n="i18n" @back="backToList"></conference-personal-data>\
-	<conference-audit-log v-else-if="view === \'audit\'" :api-url="apiUrl.replace(/.editions$/, \'\')" :csrf-token="csrfToken" :i18n="i18n" @back="backToList"></conference-audit-log>\
-	<conference-invoices-list v-else-if="view === \'invoices\'" :api-url="apiUrl + \'/\' + selected.id + \'/invoices\'" :invoice-api-url="apiUrl.replace(/editions$/, \'invoices\')" :pdf-url="invoicePdfUrl" :edition-name="localized(selected.name)" :csrf-token="csrfToken" :i18n="i18n" @back="backToList"></conference-invoices-list>\
+	<conference-program-builder v-else-if="view === \'program\'" :api-url="apiUrl + \'/\' + selected.id" :public-url="publicLink(selected) + \'/program\'" :attendance-url="publicUrl.replace(\'__path__\', \'sessionAttendance\') + \'/\' + selected.id" :csrf-token="csrfToken" :locales="locales" :primary-locale="primaryLocale" :i18n="i18n"></conference-program-builder>\
+	<conference-review-settings v-else-if="view === \'review\'" :api-url="apiUrl + \'/\' + selected.id" :forms-url="reviewFormsUrl" :csrf-token="csrfToken" :i18n="i18n"></conference-review-settings>\
+	<conference-partners v-else-if="view === \'partners\'" :api-url="apiUrl + \'/\' + selected.id" :csrf-token="csrfToken" :locales="locales" :primary-locale="primaryLocale" :i18n="i18n"></conference-partners>\
+	<conference-bidding v-else-if="view === \'bids\'" :api-url="apiUrl + \'/\' + selected.id" :csrf-token="csrfToken" :i18n="i18n"></conference-bidding>\
+	<conference-promos v-else-if="view === \'promos\'" :api-url="apiUrl + \'/\' + selected.id" :csrf-token="csrfToken" :i18n="i18n"></conference-promos>\
+	<conference-abstract-book v-else-if="view === \'book\'" :api-url="apiUrl + \'/\' + selected.id" :csrf-token="csrfToken" :i18n="i18n"></conference-abstract-book>\
+	<conference-legacy-urls v-else-if="view === \'legacy\'" :api-url="apiUrl.replace(/.editions$/, \'\')" :csrf-token="csrfToken" :i18n="settingsI18n" @back="openSettings"></conference-legacy-urls>\
+	<conference-journal-payment v-else-if="view === \'journalPayment\'" :templates-url="apiUrl.replace(/editions$/, \'invoice-templates\')" :csrf-token="csrfToken" :i18n="settingsI18n" @back="openSettings"></conference-journal-payment>\
+	<conference-personal-data v-else-if="view === \'privacy\'" :api-url="apiUrl.replace(/.editions$/, \'\')" :csrf-token="csrfToken" :i18n="settingsI18n" @back="openSettings"></conference-personal-data>\
+	<conference-audit-log v-else-if="view === \'audit\'" :api-url="apiUrl.replace(/.editions$/, \'\')" :csrf-token="csrfToken" :i18n="settingsI18n" @back="openSettings"></conference-audit-log>\
+	<conference-invoices-list v-else-if="view === \'invoices\'" :api-url="apiUrl + \'/\' + selected.id + \'/invoices\'" :invoice-api-url="apiUrl.replace(/editions$/, \'invoices\')" :pdf-url="invoicePdfUrl" :csrf-token="csrfToken" :i18n="i18n"></conference-invoices-list>\
 	<form v-else-if="view === \'form\'" class="cmEditions__form" @submit.prevent="save" novalidate>\
 		<div v-if="errorCount" class="cmEditions__errors" role="alert">\
 			<strong>{{ t(\'errors\') }}</strong>\
@@ -743,7 +747,7 @@
 		</fieldset>\
 		<div class="cmEditions__buttons">\
 			<pkp-button :is-primary="true" :disabled="isSaving" @click="save">{{ t(\'save\') }}</pkp-button>\
-			<pkp-button :is-warnable="true" @click="cancel">{{ t(\'cancel\') }}</pkp-button>\
+			<pkp-button @click="cancel">{{ t(\'cancel\') }}</pkp-button>\
 			<spinner v-if="isSaving"></spinner>\
 		</div>\
 	</form>\

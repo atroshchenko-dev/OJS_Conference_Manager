@@ -6,12 +6,13 @@ The site administrator has to install and enable the plugin first, see the [site
 
 ## Where things are
 
-- **Institution profile:** **Settings → Website → Plugins**, the **Organizing institution profile** button next to "Conference Manager".
-- **The "Conferences" page:** the **Conferences** item in the journal's side menu (address `/{journal}/manageConference`).
+- **The "Conferences" page:** the **Conferences** item in the journal's side menu (address `/{journal}/manageConference`). It has two tabs: **Events** and **Settings**.
+- **Settings for all events:** the **Settings** tab, with **Institution profile**, **Card payment and invoice templates**, **Certificate templates**, **Reminders**, **Personal data**, **Audit log**, **Old OCS addresses** and the **Public part** block. They are made once for the journal.
+- **Settings of one event** (dates, fees, programme) are changed inside the event.
 
-At the top right of the "Conferences" page there are the **Setup wizard** and **New edition** buttons. Below them is the **For the whole journal** row: **Reminders**, **Certificate templates**, **Audit log**, **Personal data**, **Old OCS addresses** and **Public part**. Above the list of editions there is a **Status** filter.
+On the **Events** tab, the **Status** filter and the **Setup wizard** and **New edition** buttons are above the list.
 
-Each edition's row has the buttons **Open**, **Public page**, **Copy** and **Delete**. The edition's name and **Open** lead to the edition's summary. Above the summary and every section of the edition there is the **Edition sections** panel, grouped like this:
+Each edition's row has the **Open** button and the **Public page**, **Copy** and **Delete** links. The edition's name and **Open** lead to the edition's summary. Above the summary and every section of the edition there is the **Edition sections** panel, grouped like this:
 
 - **Overview:** **Summary**, **Edit**;
 - **People:** **Participants**, **Mailings**, **Certificates**;
@@ -35,7 +36,7 @@ Below, "click **X** in the edition's sections" means: click **Open** next to the
 
 ## How to fill in the institution profile
 
-Open **Settings → Website → Plugins** and click **Organizing institution profile** next to "Conference Manager". These details go into invoices, certificates and the public pages of events. Each journal has its own profile.
+Open **Conferences → Settings → Institution profile**. **OK** saves all tabs of the form at once. The **Organizing institution profile** button next to the plugin in **Settings → Website → Plugins** opens the same form. These details go into invoices, certificates and the public pages of events. Each journal has its own profile.
 
 ### Institution
 
@@ -103,7 +104,7 @@ How presets work and how to add your own is in the [presets guide](presets.md).
 
 ## How to present the public part as a conference site
 
-If the OJS journal serves as a conference site, turn on **Public part** on the **Conferences** page (the "For the whole journal" row). The first setup wizard turns it on unless you untick **Present the public part of the journal as a conference site**.
+If the OJS journal serves as a conference site, turn on the mode in the **Public part** block on the **Settings** tab of the **Conferences** page. The first setup wizard turns it on unless you untick **Present the public part of the journal as a conference site**.
 
 In this mode:
 
@@ -266,7 +267,7 @@ Before you turn it on:
 - a budget institution should check with the treasury whether it may take acquiring payments to its account.
 
 To set it up:
-1. On the **Payment** page of any edition, find **Online card payment**. The setting is shared by the whole journal.
+1. Open **Conferences → Settings → Card payment and invoice templates**. The setting is shared by the whole journal; the **Payment** page of every edition links here.
 2. Choose **Payment service** "LiqPay" and paste the **LiqPay public key** and the **LiqPay private key**. The private key is never shown again after saving. Leave the field empty to keep it.
 3. To try it out, tick **Test mode (sandbox)** and use the test keys (they start with `sandbox_`). No money is taken, and test payments mark invoices paid. Before taking real payments, untick it and paste the live keys. Without test mode, test payments do not count.
 4. Click **Save**.
@@ -285,7 +286,7 @@ The address for reports (`server_url`) is sent to LiqPay with each payment: `…
 
 ### Invoice templates
 
-The same page has **Invoice templates**: "Invoice (bank)" and "Invoice (treasury)". The PDF is built from an HTML template. You can adapt the template to your institution using only the variables listed under **Variables:**. **Restore built-in** undoes your changes.
+The same settings page has **Invoice templates**: "Invoice (bank)" and "Invoice (treasury)". The PDF is built from an HTML template. You can adapt the template to your institution using only the variables listed under **Variables:**. **Restore built-in** undoes your changes.
 
 ### Payer's tax number
 
@@ -389,7 +390,7 @@ Each person gets one letter even with several roles. Up to 5,000 recipients per 
 
 ## How to turn on reminders
 
-Click **Reminders** at the top of the "Conferences" page. There are three kinds:
+Open **Conferences → Settings → Reminders**. There are three kinds:
 
 - **Payment:** to participants with an unpaid invoice and no receipt waiting for review;
 - **Full text:** to authors of accepted abstracts without a full text;
@@ -510,7 +511,7 @@ Signed-in participants can build their own programme with **Add to my programme*
 
 ### Templates and numbers
 
-Click **Certificate templates** at the top of the "Conferences" page.
+Open **Conferences → Settings → Certificate templates**.
 
 - Document kinds: certificate of participation, speaker certificate, listener certificate, organizer acknowledgement, reviewer acknowledgement. With the "Ukraine" profile there is also the professional development certificate (item 13 of the Procedure approved by Cabinet of Ministers Resolution No. 800).
 - The built-in template is A4 landscape with a QR code. To change it, edit **Template HTML (A4 landscape)**: click a variable to insert it at the cursor. Check the result with **Preview**. **Back to built-in** undoes your changes. Scripts, frames and unknown variables are not accepted.
@@ -552,7 +553,7 @@ Below the table is the list **Issued documents** with the state "Valid", "Revoke
 
 ## How to handle personal data
 
-Click **Personal data** at the top of the "Conferences" page.
+Open **Conferences → Settings → Personal data**.
 
 ### Retention periods
 
@@ -574,7 +575,7 @@ Participants can also download their own data in the cabinet.
 
 ## Audit log and consent versions
 
-Click **Audit log** at the top of the "Conferences" page (journal managers only).
+Open **Conferences → Settings → Audit log** (journal managers only).
 
 - **Actions:** who changed events, fees, invoices, participants, mailings and settings, and when, with **Before** and **After** details.
 - **Consent versions:** every version of the personal data consent text that participants saw, with the number of agreements.

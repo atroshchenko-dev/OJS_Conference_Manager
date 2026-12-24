@@ -429,9 +429,6 @@ msgstr "Money"
 msgid "plugins.generic.conferenceManager.editions.nav.content"
 msgstr "Submissions and programme"
 
-msgid "plugins.generic.conferenceManager.editions.nav.journal"
-msgstr "For the whole journal"
-
 msgid "plugins.generic.conferenceManager.editions.nav.sections"
 msgstr "Edition sections"
 
@@ -2256,12 +2253,6 @@ msgstr "Summary"
 msgid "plugins.generic.conferenceManager.editions.campaigns"
 msgstr "Mailings"
 
-msgid "plugins.generic.conferenceManager.editions.reminders"
-msgstr "Reminders"
-
-msgid "plugins.generic.conferenceManager.editions.audit"
-msgstr "Audit log"
-
 msgid "plugins.generic.conferenceManager.dashboard.title"
 msgstr "Event summary"
 
@@ -2516,9 +2507,6 @@ msgstr "Payment rule"
 
 msgid "plugins.generic.conferenceManager.editions.certificates"
 msgstr "Certificates"
-
-msgid "plugins.generic.conferenceManager.editions.certificateTemplates"
-msgstr "Certificate templates"
 
 msgid "plugins.generic.conferenceManager.certificate.type.participation"
 msgstr "Certificate of participation"
@@ -5246,7 +5234,7 @@ msgid "plugins.generic.conferenceManager.siteMode.description"
 msgstr "The texts of OJS will say \"conference\" instead of \"journal\" and \"proceedings\" instead of \"issue\". The home page will list the coming events. Turn it off if the journal also publishes ordinary issues."
 
 msgid "plugins.generic.conferenceManager.siteMode.wizardNote"
-msgstr "The texts of OJS will speak of a conference, not a journal, and the primary menu will get the \"Conferences\" item. You can change this later under \"Public part\"."
+msgstr "The texts of OJS will speak of a conference, not a journal, and the primary menu will get the \"Conferences\" item. You can change this later on the \"Settings\" tab."
 
 msgid "plugins.generic.conferenceManager.siteMode.menuItemPresent"
 msgstr "The primary menu already has the \"Conferences\" item."
@@ -5308,4 +5296,77 @@ msgstr "Confirm your address in the participant cabinet — {$contextName}"
 msgid "plugins.generic.conferenceManager.claim.mail.body"
 msgstr "You asked to see in your participant cabinet the event participation records of \"{$contextName}\" made for this address.\n\nTo confirm that the address is yours, open the link while signed in to the same account:\n{$url}\n\nThe link works for {$days} days. If you did not ask for this, just ignore this letter."
 
+msgid "plugins.generic.conferenceManager.editions.nav.events"
+msgstr "Events"
 
+msgid "plugins.generic.conferenceManager.payment.journalWide"
+msgstr "Card payment and invoice templates are shared by all events of the journal:"
+
+msgid "plugins.generic.conferenceManager.settings.title"
+msgstr "Settings"
+
+msgid "plugins.generic.conferenceManager.settings.heading"
+msgstr "Settings for all events"
+
+msgid "plugins.generic.conferenceManager.settings.intro"
+msgstr "These settings are made once for the journal. Dates, fees and the programme are changed inside each event."
+
+msgid "plugins.generic.conferenceManager.settings.open"
+msgstr "Open"
+
+msgid "plugins.generic.conferenceManager.settings.back"
+msgstr "← Back to settings"
+
+msgid "plugins.generic.conferenceManager.settings.group.organizer"
+msgstr "Organiser and money"
+
+msgid "plugins.generic.conferenceManager.settings.group.letters"
+msgstr "Certificates and letters"
+
+msgid "plugins.generic.conferenceManager.settings.group.data"
+msgstr "Data and maintenance"
+
+msgid "plugins.generic.conferenceManager.settings.institution"
+msgstr "Institution profile"
+
+msgid "plugins.generic.conferenceManager.settings.institution.help"
+msgstr "Name, code, signers, bank accounts and privacy texts. Invoices and certificates take them from here."
+
+msgid "plugins.generic.conferenceManager.settings.payment"
+msgstr "Card payment and invoice templates"
+
+msgid "plugins.generic.conferenceManager.settings.payment.help"
+msgstr "Payment service, look of the PDF invoice and the request for a tax number."
+
+msgid "plugins.generic.conferenceManager.settings.certificates"
+msgstr "Certificate templates"
+
+msgid "plugins.generic.conferenceManager.settings.certificates.help"
+msgstr "Look of certificates and the series of their numbers."
+
+msgid "plugins.generic.conferenceManager.settings.reminders"
+msgstr "Reminders"
+
+msgid "plugins.generic.conferenceManager.settings.reminders.help"
+msgstr "Automatic letters about payment, the full paper and the start of the event."
+
+msgid "plugins.generic.conferenceManager.settings.privacy"
+msgstr "Personal data"
+
+msgid "plugins.generic.conferenceManager.settings.privacy.help"
+msgstr "Retention periods, export and anonymisation of a person’s data."
+
+msgid "plugins.generic.conferenceManager.settings.audit"
+msgstr "Audit log"
+
+msgid "plugins.generic.conferenceManager.settings.audit.help"
+msgstr "Who changed events, invoices and settings, and when."
+
+msgid "plugins.generic.conferenceManager.settings.legacy"
+msgstr "Old OCS addresses"
+
+msgid "plugins.generic.conferenceManager.settings.legacy.help"
+msgstr "Only after a migration from OCS: old links lead to the new articles."
+
+msgid "plugins.generic.conferenceManager.institution.section.additional"
+msgstr "Other: submissions, profile transfer"

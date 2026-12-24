@@ -50,7 +50,12 @@ class ManageConferenceHandler extends Handler
         'participants.cancelled', 'participants.page',
         'payment.title', 'payment.rules', 'payment.rules.description', 'payment.rules.empty', 'payment.rule.add', 'payment.rule.default',
         'payment.rule.deleteConfirm', 'payment.mode', 'payment.account', 'payment.account.none', 'payment.externalUrl',
-        'payment.instructions', 'payment.instructions.description',
+        'payment.instructions', 'payment.instructions.description', 'payment.journalWide',
+        'settings.title', 'settings.heading', 'settings.intro', 'settings.open', 'settings.back',
+        'settings.group.organizer', 'settings.group.letters', 'settings.group.data',
+        'settings.institution', 'settings.institution.help', 'settings.payment', 'settings.payment.help',
+        'settings.certificates', 'settings.certificates.help', 'settings.reminders', 'settings.reminders.help',
+        'settings.privacy', 'settings.privacy.help', 'settings.audit', 'settings.audit.help', 'settings.legacy', 'settings.legacy.help',
         'invoiceTemplate.title', 'payer.taxIdSetting', 'payer.taxIdSettingHelp', 'invoiceTemplate.description', 'invoiceTemplate.kind.bank', 'invoiceTemplate.kind.treasury',
         'invoiceTemplate.custom', 'invoiceTemplate.builtIn', 'invoiceTemplate.variables', 'invoiceTemplate.reset',
         'invoice.title', 'invoice.search', 'invoice.empty', 'invoice.number', 'invoice.payer', 'invoice.total', 'invoice.paidPart',
@@ -226,6 +231,13 @@ class ManageConferenceHandler extends Handler
             'siteOverviewUrl' => \PKP\security\Validation::isSiteAdmin()
                 ? $dispatcher->url($request, Application::ROUTE_PAGE, 'index', \APP\plugins\generic\conferenceManager\classes\Pages\SiteOverviewHandler::PAGE)
                 : '',
+            'institutionUrl' => $isManager
+                ? $dispatcher->url($request, Application::ROUTE_COMPONENT, null, 'grid.settings.plugins.SettingsPluginGridHandler', 'manage', null, [
+                    'verb' => ConferenceManagerPlugin::VERB_INSTITUTION,
+                    'plugin' => $this->plugin->getName(),
+                    'category' => 'generic',
+                ])
+                : '',
             'tibSync' => $isManager && ServiceFactory::editions()->tibEnabled($info),
             'initialItems' => $isManager ? null : $this->editionsForRegister($info),
             'participantOptions' => [
@@ -265,7 +277,7 @@ class ManageConferenceHandler extends Handler
         $out = [];
         foreach ([
             'title', 'new', 'empty', 'edit', 'copy', 'delete', 'deleteConfirm', 'deleted', 'saved', 'save', 'cancel',
-            'publicPage', 'open', 'nav.overview', 'nav.people', 'nav.money', 'nav.content', 'nav.journal', 'nav.sections', 'issue', 'filterStatus', 'allStatuses', 'loading', 'errors', 'copyOf', 'copy.partsTitle', 'copy.partsHelp', 'copy.part.fees', 'copy.part.paymentRules', 'copy.part.rooms', 'copy.part.settings', 'copy.part.partners', 'copy.done',
+            'publicPage', 'open', 'nav.overview', 'nav.people', 'nav.money', 'nav.content', 'nav.events', 'nav.sections', 'issue', 'filterStatus', 'allStatuses', 'loading', 'errors', 'copyOf', 'copy.partsTitle', 'copy.partsHelp', 'copy.part.fees', 'copy.part.paymentRules', 'copy.part.rooms', 'copy.part.settings', 'copy.part.partners', 'copy.done',
             'section.main', 'section.modes', 'section.dates', 'section.texts', 'section.details', 'section.program', 'program.help', 'program.open', 'field.programPublished', 'field.programText',
             'field.name', 'field.path', 'field.path.description', 'field.eventType', 'field.format', 'field.timezone',
             'tibSync', 'field.venue', 'field.description', 'field.learningOutcomes', 'field.partialQualifications', 'field.cfpText', 'field.status',
@@ -274,7 +286,7 @@ class ManageConferenceHandler extends Handler
             'field.registrationClosesAt', 'field.paymentDeadline', 'field.dates.description',
             'field.isbn', 'field.udc', 'field.vectorProgramId', 'field.hours', 'field.ects',
             'column.dates', 'column.status', 'column.type', 'submissionsOpen', 'submissionsClosed', 'fees', 'participants', 'payments', 'invoices', 'proofs', 'decisions', 'back',
-            'dashboard', 'campaigns', 'reminders', 'audit', 'certificates', 'certificateTemplates', 'siteOverview',
+            'dashboard', 'campaigns', 'certificates', 'siteOverview',
         ] as $key) {
             $out[$key] = __('plugins.generic.conferenceManager.editions.' . $key);
         }

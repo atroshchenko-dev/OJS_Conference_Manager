@@ -98,14 +98,12 @@
 		mixins: [common],
 		props: {
 			apiUrl: { type: String, required: true },
-			editionName: { type: String, default: '' },
 			csrfToken: { type: String, required: true },
 			locales: { type: Array, required: true },
 			primaryLocale: { type: String, required: true },
 			uiLocale: { type: String, default: '' },
 			i18n: { type: Object, required: true },
 		},
-		emits: ['back'],
 		data: function () {
 			return {
 				isLoading: true,
@@ -278,8 +276,7 @@
 		template: '\
 <div class="cmEditions cmFees">\
 	<div class="cmEditions__toolbar">\
-		<h2 class="cmFees__title">{{ t(\'fee.title\') }}: {{ editionName }}</h2>\
-		<pkp-button @click="$emit(\'back\')">{{ t(\'back\') }}</pkp-button>\
+		<h2 class="cmFees__title">{{ t(\'fee.title\') }}</h2>\
 	</div>\
 	<div v-if="isLoading" class="cmEditions__loading"><spinner></spinner> {{ t(\'loading\') }}</div>\
 	<template v-else>\
@@ -386,7 +383,6 @@
 		props: {
 			apiUrl: { type: String, required: true },
 			cancelUrl: { type: String, required: true },
-			editionName: { type: String, default: '' },
 			csrfToken: { type: String, required: true },
 			primaryLocale: { type: String, required: true },
 			uiLocale: { type: String, default: '' },
@@ -396,7 +392,6 @@
 			threshold: { type: Number, default: 30 },
 			i18n: { type: Object, required: true },
 		},
-		emits: ['back'],
 		data: function () {
 			return {
 				showImport: false,
@@ -647,8 +642,7 @@
 		template: '\
 <div class="cmEditions cmParticipants">\
 	<div class="cmEditions__toolbar">\
-		<h2 class="cmFees__title">{{ t(\'participants.title\') }}: {{ editionName }}</h2>\
-		<pkp-button @click="$emit(\'back\')">{{ t(\'back\') }}</pkp-button>\
+		<h2 class="cmFees__title">{{ t(\'participants.title\') }}</h2>\
 	</div>\
 	<form class="cmEditions__toolbar cmParticipants__filters" @submit.prevent="search">\
 		<label class="cmEditions__filter">{{ t(\'participants.search\') }}<input class="pkpFormField__input" type="search" v-model="filter.searchPhrase" maxlength="100"></label>\

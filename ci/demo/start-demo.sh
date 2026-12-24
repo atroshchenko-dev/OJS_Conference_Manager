@@ -12,7 +12,7 @@ root="$(cd "$(dirname "$0")/../.." && pwd)"
 ojs="${OJS_CONTAINER:-ojs}"
 run() { docker exec -w /var/www/html "$ojs" php cm-lifecycle.php "$@" 2>&1 | grep -v "PHP Deprecated"; }
 
-"$root/ci/integration/start-ojs.sh" "${1:-mariadb}" "${2:-3_5_0-6}"
+"$root/ci/integration/start-ojs.sh" "${1:-mariadb}" "${2:-3_5_0-7}"
 docker cp "$root/ci/integration/lifecycle.php" "$ojs:/var/www/html/cm-lifecycle.php"
 work="$(mktemp -d)"
 pkg="$("$root/ci/package.sh" "$work")"

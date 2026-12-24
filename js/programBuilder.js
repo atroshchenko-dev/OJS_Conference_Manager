@@ -31,13 +31,11 @@
 			publicUrl: { type: String, default: '' },
 			/** .../conference/sessionAttendance/{editionId}: presence at a session (ATT-01) */
 			attendanceUrl: { type: String, default: '' },
-			editionName: { type: String, default: '' },
 			csrfToken: { type: String, required: true },
 			locales: { type: Array, required: true },
 			primaryLocale: { type: String, required: true },
 			i18n: { type: Object, required: true },
 		},
-		emits: ['back'],
 		data: function () {
 			return {
 				isLoading: true, busy: false, data: null, errors: {},
@@ -308,9 +306,8 @@
 		template: '\
 <div class="cmEditions cmProgram">\
 	<div class="cmEditions__toolbar">\
-		<h2 class="cmFees__title">{{ t(\'program.builder.title\') }}: {{ editionName }}</h2>\
+		<h2 class="cmFees__title">{{ t(\'program.builder.title\') }}</h2>\
 		<a v-if="publicUrl" class="pkpButton" :href="publicUrl" target="_blank" rel="noopener">{{ t(\'program.builder.preview\') }}</a>\
-		<pkp-button @click="$emit(\'back\')">{{ t(\'back\') }}</pkp-button>\
 	</div>\
 	<div v-if="isLoading" class="cmEditions__loading"><spinner></spinner> {{ t(\'loading\') }}</div>\
 	<template v-else-if="data">\

@@ -23,13 +23,11 @@
 		props: {
 			/** .../conference/editions/{id} */
 			apiUrl: { type: String, required: true },
-			editionName: { type: String, default: '' },
 			csrfToken: { type: String, required: true },
 			locales: { type: Array, required: true },
 			primaryLocale: { type: String, required: true },
 			i18n: { type: Object, required: true },
 		},
-		emits: ['back'],
 		data: function () {
 			return { isLoading: true, busy: false, data: null, form: null, errors: {}, confirmDelete: null, logoErrors: {} };
 		},
@@ -172,8 +170,7 @@
 		template: '\
 <div class="cmEditions cmPartners">\
 	<div class="cmEditions__toolbar">\
-		<h2 class="cmFees__title">{{ t(\'partner.title\') }}<span v-if="editionName">: {{ editionName }}</span></h2>\
-		<pkp-button @click="$emit(\'back\')">{{ t(\'back\') }}</pkp-button>\
+		<h2 class="cmFees__title">{{ t(\'partner.title\') }}</h2>\
 	</div>\
 	<p class="cmEditions__note">{{ t(\'partner.help\') }}</p>\
 	<div v-if="isLoading" class="cmEditions__loading"><spinner></spinner> {{ t(\'loading\') }}</div>\

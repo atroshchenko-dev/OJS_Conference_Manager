@@ -77,7 +77,7 @@ Institutions sometimes changed the database schema. Check the query on the copy 
 
 ### 2. Matching
 
-1. In **Conferences**, click **Old OCS addresses**.
+1. Open **Conferences → Settings → Old OCS addresses**.
 2. Choose the file under **CSV file**, or paste its content.
 3. Click **Upload and match**.
 

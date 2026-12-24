@@ -13,23 +13,47 @@
 .cmEditions__name { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--cm-primary); cursor: pointer; text-align: start; }
 .cmEditions__name:hover, .cmEditions__name:focus { text-decoration: underline; }
 .cmEditions__create { display: flex; gap: .5rem; flex-wrap: wrap; }
-.cmEditions__journalTools { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; margin: -.25rem 0 1rem; font-size: .875rem; }
-.cmEditions__siteMode { border: 1px solid var(--cm-border); border-radius: var(--cm-radius); padding: .75rem 1rem; margin: 0 0 1rem; font-size: .875rem; }
-.cmEditions__siteMode label { font-weight: 700; }
-.cmEditions__siteMode p { margin: .5rem 0 0; }
-.cmEditions__groupLabel { color: var(--cm-text-secondary); font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
-.cmEditions__link { background: none; border: 0; padding: .25rem 0; font: inherit; color: var(--cm-primary); cursor: pointer; text-decoration: underline; }
-.cmEditions__sections { background: var(--cm-bg); box-shadow: var(--cm-ring); padding: .75rem 1rem; margin-bottom: 1rem; }
-.cmEditions__sectionsTitle { display: flex; gap: 1rem; align-items: baseline; flex-wrap: wrap; margin-bottom: .5rem; }
+.cmEditions__groupLabel { color: var(--cm-text-secondary); font-size: .75rem; font-weight: 600; }
+.cmEditions__link { background: none; border: 0; padding: .25rem 0; font: inherit; font-weight: 400; color: var(--cm-primary); cursor: pointer; text-decoration: underline; }
+.cmEditions__link--danger { color: var(--cm-negative-text); }
+.cmEditions__back { font-size: .875rem; text-decoration: none; }
+.cmEditions__back:hover, .cmEditions__back:focus { text-decoration: underline; }
+
+/* Navigation inside an event: groups of plain links, the open one underlined. */
+.cmEditions__sections { background: var(--cm-bg); box-shadow: var(--cm-ring); padding: .75rem 1rem .25rem; margin-bottom: 1.5rem; }
+.cmEditions__sectionsTitle { display: flex; gap: .25rem 1rem; align-items: baseline; flex-wrap: wrap; padding-bottom: .5rem; border-bottom: 1px solid var(--cm-border-subtle); }
+.cmEditions__sectionsTitle strong { font-size: 1rem; }
 .cmEditions__sectionsTitle a { font-size: .875rem; }
-.cmEditions__sectionsGroups { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; line-height: 1.4; }
-.cmEditions__sectionsGroup { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; }
-.cmEditions__sectionsGroup .cmEditions__groupLabel { width: 100%; font-size: .6875rem; }
-.cmEditions__sectionLink { background: var(--cm-bg-muted); border: 1px solid var(--cm-border); border-radius: var(--cm-radius); padding: .2rem .55rem; font: inherit; font-size: .8125rem; line-height: 1.4; color: var(--cm-text); cursor: pointer; }
-.cmEditions__sectionLink:hover, .cmEditions__sectionLink:focus { border-color: var(--cm-primary); color: var(--cm-primary); }
-.cmEditions__sectionLink--active { background: var(--cm-primary); border-color: var(--cm-primary); color: var(--cm-on-primary); }
-.cmEditions__sectionLink--active:hover, .cmEditions__sectionLink--active:focus { color: var(--cm-on-primary); }
-.cmEditions__actions > * { margin: 0 .25rem .25rem 0; }
+.cmEditions__sectionsGroups { display: flex; flex-wrap: wrap; gap: 0 2rem; padding-top: .5rem; line-height: 1.4; }
+.cmEditions__sectionsGroup { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; }
+.cmEditions__sectionsGroup .cmEditions__groupLabel { width: 100%; }
+.cmEditions__sectionLink { background: none; border: 0; border-bottom: 2px solid transparent; padding: .25rem 0 .375rem; font: inherit; font-size: .875rem; line-height: 1.4; color: var(--cm-primary); cursor: pointer; }
+.cmEditions__sectionLink:hover, .cmEditions__sectionLink:focus { border-bottom-color: var(--cm-border-strong); }
+.cmEditions__sectionLink--active, .cmEditions__sectionLink--active:hover, .cmEditions__sectionLink--active:focus { border-bottom-color: var(--cm-primary); color: var(--cm-text); font-weight: 600; }
+
+/* Events | Settings, as the tabs of OJS */
+.cmTabs { display: flex; gap: 1.5rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--cm-border); }
+.cmTabs__tab { background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; padding: .5rem 0; font: inherit; font-weight: 600; color: var(--cm-primary); cursor: pointer; }
+.cmTabs__tab:hover, .cmTabs__tab:focus { border-bottom-color: var(--cm-border-strong); }
+.cmTabs__tab--active, .cmTabs__tab--active:hover, .cmTabs__tab--active:focus { border-bottom-color: var(--cm-primary); color: var(--cm-text); }
+
+/* Settings of the journal: what it is, what it affects, one button */
+.cmSettings { max-width: 56rem; }
+.cmSettings__title { margin: 0; font-size: 1.25rem; }
+.cmSettings__group { margin-top: 1.5rem; }
+.cmSettings__label { margin: 0 0 .5rem; font-size: 1rem; }
+.cmSettings__list { list-style: none; margin: 0; padding: 0; background: var(--cm-bg); box-shadow: var(--cm-ring); font-size: .875rem; line-height: 1.5; }
+.cmSettings__item { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .75rem 1rem; }
+.cmSettings__item + .cmSettings__item { border-top: 1px solid var(--cm-border-subtle); }
+.cmSettings__item p { margin: .125rem 0 0; color: var(--cm-text-secondary); }
+.cmSettings__item > :last-child { flex: none; }
+.cmSettings__site { padding: .75rem 1rem; }
+.cmSettings__site p { margin: .5rem 0 0; }
+.cmSettings__site .pkpButton { margin-inline-end: .75rem; }
+.cmSettings > p:last-child { margin-top: 1rem; font-size: .875rem; }
+@media (max-width: 480px) { .cmSettings__item { flex-direction: column; align-items: flex-start; } }
+
+.cmEditions__actions > * { margin: 0 .75rem .25rem 0; }
 .cmEditions__empty, .cmEditions__loading { padding: 2rem; background: var(--cm-bg); box-shadow: var(--cm-ring); text-align: center; }
 .cmEditions__form { background: var(--cm-bg); box-shadow: var(--cm-ring); padding: 1.5rem; max-width: 64rem; }
 .cmEditions__section { border: 0; border-top: 1px solid var(--cm-border); margin: 1.5rem 0 0; padding: 1rem 0 0; }
